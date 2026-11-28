@@ -108,7 +108,7 @@ function Palette({ api }) {
 // sidebar: categories gathered under group headings. Pages are numbered by category, counted across the whole menu.
 const SECTIONS = CATS.map(([cat, label]) => ({ cat, label, pages: PAGES.filter(p => p.cat === cat) })).filter(s => s.pages.length).map((s, i) => ({
   cat: s.cat, value: s.cat, label: s.label,
-  children: s.pages.map((p, k) => ({ value: p.id, label: <><span className="num">{i + 1}.{k + 1}</span>{p.title}</> }))
+  children: s.pages.map((p, k) => ({ value: p.id, label: <>{p.title}<span className="num">{i + 1}.{k + 1}</span></> }))
 }));
 const MENU = GROUPS.map(([title, cats]) => ({ title, items: SECTIONS.filter(s => cats.includes(s.cat)) })).filter(g => g.items.length);
 const DOCK_LOOK = {

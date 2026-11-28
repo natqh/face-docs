@@ -160,7 +160,7 @@ ninja-keys{--ninja-z-index:60;--ninja-width:620px;--ninja-top:18%;--ninja-font-f
 #docs .branched-menu__head svg{flex:none;opacity:.8}
 #docs .branched-menu .num{flex:none;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:17px}
 #docs .branched-menu__label{display:inline-flex;align-items:baseline;gap:7px}
-#docs .branched-menu__label .num{min-width:24px}
+#docs .branched-menu__label .num{min-width:0;opacity:.75}
 #docs .branched-menu__tree{padding-bottom:10px}
 
 /* search list: no scrollbar, smooth scroll, rounded rows instead of a side bar */
@@ -174,7 +174,7 @@ ninja-keys::part(ninja-input){font-size:16px}
 #docs table:has(thead th:nth-child(3)):not(:has(thead th:nth-child(4))):not(.sheet) td:nth-child(2){width:30%}
 
 /* menu groups */
-#docs .side .group{padding:6px 0;border-bottom:1px solid var(--line)}
-#docs .side .group:last-child{border-bottom:0}
+#docs .side .group{margin-bottom:26px}
+#docs .side .group:last-child{margin-bottom:0}
 #docs .side .group .branched-menu__section{border-bottom:0}
 #docs .side .group .branched-menu__head{padding:8px 4px}
