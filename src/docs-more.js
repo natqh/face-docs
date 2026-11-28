@@ -1,0 +1,211 @@
+// More docs pages: daily habits, how the body works, and what each product actually is.
+// Same page format as docs.js, plus `more`: [heading, paragraph] blocks shown under the summary for readers who want the detail.
+// No doses for prescription or unlicensed drugs anywhere in here, on purpose.
+
+export const EXTRA_PAGES = [
+  /* ================= daily habits ================= */
+  { id: 'sleep', title: 'Sleep', cat: 'life',
+    what: 'The cheapest thing that changes your face by tomorrow, and your height and muscle over years.',
+    rows: [['How much', 'Adults 7 to 9 hours. Teenagers 8 to 10'],
+           ['Growth hormone', 'Most of the day\'s release comes in deep sleep, early in the night'],
+           ['Looks', 'The same people photographed after a short night were rated less healthy and less attractive'],
+           ['Skin', 'Paler skin, darker circles, droopier lids, more fine lines the next day'],
+           ['Fat loss', 'Dieters sleeping 5.5 hours lost more muscle and less fat than dieters sleeping 8.5 hours'],
+           ['Hunger', 'Short sleep raises the hunger hormone and lowers the fullness hormone'],
+           ['Testosterone', 'A week of 5-hour nights lowered it by 10% to 15% in young men']],
+    works: [['Same bedtime and wake time every day', 'The body clock runs on regularity more than on total hours'], ['Daylight in the first hour after waking', 'Sets the clock, so you get sleepy on time. See [[sun]]'], ['Dark, cool, quiet room', 'Light and heat cut deep sleep'],
+            ['No caffeine after midday', 'Half of it is still in your blood 5 to 6 hours later'], ['Screens off or dimmed an hour before', 'Bright light delays the sleep hormone'], ['No alcohol or big meal late', 'Alcohol knocks you out, then breaks up the second half of the night'], ['Train earlier in the day', 'Hard exercise right before bed keeps some people awake']],
+    points: ['The detail, with exact numbers: [[sleep-room]], [[sleep-evening]], [[sleep-morning]], [[sleep-timing]], [[sleep-aids]], [[sleep-face]], [[sleep-problems]].', 'Loud snoring plus daytime tiredness can be sleep apnoea. It wrecks sleep quality and is treatable. See a doctor.',
+             'Mouth taping: a forum favourite. Small studies in mild snorers only. Never with a blocked nose.',
+             'Sleeping position: back sleeping avoids pillow creases. There is no evidence that side sleeping changes bone or symmetry.'],
+    more: [['Why deep sleep matters', 'Sleep runs in 90-minute cycles. Deep sleep is concentrated in the first half of the night and is when growth hormone is released and tissue is repaired. Dream sleep is concentrated in the second half. Cutting the night short at either end costs one of them.'],
+           ['Melatonin', 'The hormone your brain releases when it gets dark. As a supplement it is good at shifting when you feel sleepy, for jet lag or a late body clock, and weak as a knockout pill. More in [[in-supplements]].']] },
+
+  { id: 'eating', title: 'Eating', cat: 'life',
+    what: 'Food sets body fat, muscle and skin. While you are still growing it also sets height.',
+    rows: [['Calories', 'Decide whether you gain or lose weight. Nothing else overrides this. See [[how-fat]]'],
+           ['Protein', '1.6 to 2.2 g per kg of bodyweight a day builds and keeps muscle'],
+           ['Fruit and vegetables', 'Skin takes on a warmer tone within about 6 weeks, and is rated healthier and more attractive'],
+           ['Calcium and vitamin D', 'Needed to build bone while growing. See [[sun]]'],
+           ['Iron and zinc', 'Running low causes hair shedding'],
+           ['Oily fish (omega-3)', 'Modest help for dry or inflamed skin'],
+           ['Sugar, white carbs, skim milk', 'Linked with more acne in several studies. The effect is modest'],
+           ['Salt and alcohol', 'Hold water. The face looks puffy the next morning, and it passes in a day'],
+           ['Water', 'Drink to thirst. Extra water has not been shown to clear skin']],
+    works: [['Protein at every meal', 'Meat, fish, eggs, dairy, beans, tofu'], ['Half the plate vegetables or fruit', 'Colour on the plate becomes colour in the skin'], ['Mostly unprocessed food', 'Fills you up for fewer calories'], ['Keep a routine', 'Regular meals make calorie control far easier']],
+    points: ['The detail, with exact numbers: [[calories]], [[protein]], [[micronutrients]], [[hydration]], [[food-skin-hair]], [[caffeine-alcohol]], [[meal-timing]].'],
+    skip: ['Crash diets: muscle goes first and the face looks drawn.', 'Hard dieting as a teenager: it can cost height.', 'Cutting whole food groups for no medical reason.', 'Raw meat and megadoses of liver: food poisoning and vitamin A overdose.', 'Fear of seed oils: no good evidence they affect looks.', 'Eating until fat to "bulk": it hides the face you are working on.'],
+    more: [['Teenagers', 'Growing takes energy and protein. Children who do not get enough end up shorter than their genes allow, and catch up only partly. If you are still growing, do not run a large calorie deficit. Get lean slowly, or wait.'],
+           ['Chewing and jaws', 'Populations that switched to soft food developed smaller jaws and more crowded teeth, and animals raised on soft food show the same. That effect happens during growth. Chewing harder as an adult builds the chewing muscle, not the bone. See [[how-bone]].']] },
+
+  { id: 'sun', title: 'Sun', cat: 'life',
+    what: 'Sunlight makes vitamin D and sets your body clock. It is also the main cause of skin ageing.',
+    rows: [['Vitamin D', 'Made in the skin by UVB light. Bones need it to take up calcium'],
+           ['Too little, in children', 'Soft bones and stunted growth (rickets)'],
+           ['Extra, when you are not low', 'Has not added height, muscle or testosterone in trials'],
+           ['Skin ageing', 'About 80% of visible facial ageing in fair skin comes from sun'],
+           ['A tan', 'The skin\'s response to DNA damage. There is no safe tan from UV'],
+           ['Morning light', 'Sets the body clock, which improves sleep that night'],
+           ['Sunbeds', 'Raise melanoma risk, most when started young']],
+    works: [['Outdoor light soon after waking', '10 to 30 minutes. Works through cloud. For the body clock, not for vitamin D'], ['Short midday sun on arms and legs', 'Minutes, not hours, a few times a week. Darker skin needs longer. High-latitude winter sun makes almost none'], ['Vitamin D in winter, or if a test shows you are low', 'See [[in-supplements]]'], ['SPF 30 or more on the face every day', 'The single best anti-ageing step. See [[in-skin]]'], ['Self-tanner for colour', 'Stains the dead top layer of skin. No UV involved']],
+    points: ['The detail: [[sunscreen]], [[vitamin-d]], [[light]].'],
+    skip: ['Burning: each burn adds to skin cancer risk.', 'Sunbeds.', 'Tanning injections. See [[peptides]].', 'Sunning for testosterone: no trial shows it.'],
+    more: [['Skin tone and looks', 'People rate a slightly warmer, more golden skin tone as healthier. In studies most of that preferred colour comes from plant pigments in the diet, not from a tan. See [[eating]].'],
+           ['UVA and UVB', 'UVB burns and makes vitamin D. UVA goes deeper, passes through glass and cloud, and does most of the ageing by breaking down collagen. See [[how-skin]].']] },
+
+  { id: 'posture', title: 'Posture', cat: 'life',
+    what: 'How you hold your head, shoulders and hips. It changes apparent height, shoulder width and the jaw-neck angle at once.',
+    rows: [['Forward head', 'Slackens the skin under the jaw and shortens you'], ['Rounded shoulders', 'Narrows the frame and caves the chest'], ['Tilted pelvis', 'Pushes the belly forward even when lean'], ['Apparent height', '1 to 3 cm between slumped and tall']],
+    works: [['Chin tucks', 'Draw the head straight back over the shoulders'], ['Rows and face pulls', 'Strengthen the upper back that holds the shoulders open'], ['Hip and core work', 'Glute and abdominal strength levels the pelvis'], ['Screen at eye height', 'Removes the cause for most people']],
+    points: ['Posture is strength and habit. Braces and straps do not train either.', 'A spine that curves sideways is scoliosis. Exercise does not straighten it. See a doctor.'] },
+
+  { id: 'cardio', title: 'Cardio and steps', cat: 'life',
+    what: 'Burns fat, improves sleep and blood flow to the skin. It does not cancel muscle growth.',
+    rows: [['Baseline', '150 minutes a week of moderate activity'], ['Steps', '7,000 to 10,000 a day covers most of the benefit'], ['With lifting', 'Normal amounts do not block muscle gain']],
+    works: [['Walking', 'Easy to recover from, easy to keep doing'], ['Two harder sessions a week', 'Running, cycling, swimming or sport'], ['Lift first if doing both', 'Keeps strength work fresh']] },
+
+  { id: 'stress', title: 'Stress', cat: 'life',
+    what: 'Long-term stress shows up in skin, hair and sleep.',
+    rows: [['Skin', 'Acne, eczema and oiliness flare'], ['Hair', 'A burst of shedding 2 to 3 months after a major stress. It grows back'], ['Fat', 'Raises appetite and pushes storage toward the belly'], ['Jaw', 'Night-time clenching wears teeth and enlarges the chewing muscle'], ['Sleep', 'Harder to fall asleep and stay asleep']],
+    works: [['Sleep and exercise', 'The two most reliable stress reducers'], ['Time outdoors and with people', 'Both lower the stress hormone'], ['A dentist for clenching', 'A night guard protects the teeth']],
+    points: ['If worry about your looks is the stress, measuring more will not help. A doctor or therapist can.'] },
+
+  { id: 'vices', title: 'Smoking, alcohol and other habits', cat: 'life',
+    what: 'What common habits do to how you look.',
+    rows: [['Smoking', 'Wrinkles, grey skin, stained teeth, slow healing. In twins, the smoker looks older'], ['Vaping', 'Nicotine narrows the skin\'s blood vessels. Long-term skin data is still thin'], ['Alcohol', 'Puffy face, broken sleep, empty calories. Heavy drinking lowers testosterone'], ['Cannabis', 'Raises appetite and worsens sleep quality'], ['Energy drinks', 'The caffeine costs sleep. See [[sleep]]'], ['Abstaining from sex or porn', 'No good evidence it raises testosterone or changes looks']],
+    points: ['Surgeons ask patients to stop nicotine before operations because it slows healing that much.'] },
+
+  { id: 'breathing', title: 'Breathing and tongue posture', cat: 'life',
+    what: 'Nose breathing matters most while the face is still growing.',
+    rows: [['Children who mouth-breathe', 'Linked with a longer, narrower face and a set-back jaw'], ['Adults', 'The bones are set. Nose breathing still improves sleep'], ['Tongue on the palate', 'The normal resting position. Harmless'], ['Mewing to move bone', 'No study shows it in adults. See [[myths]]']],
+    works: [['Treat a blocked nose', 'Allergies, a bent septum and enlarged adenoids are all fixable. See a doctor'], ['Lips together, teeth apart, tongue up', 'A fine resting habit']] },
+
+  /* ================= hormones and drugs: additions ================= */
+  { id: 'growth-plate-drugs', title: 'TYRA-300 and growth-plate drugs', cat: 'drugs', img: 'hand',
+    what: 'Drugs that release a natural brake on bone growth. Built for children with dwarfism. The forum watches them for height.',
+    rows: [['TYRA-300 (dabogratinib)', 'A pill that blocks only FGFR3. In a trial for children aged 3 to 10 with achondroplasia. No growth results were published when this was written'],
+           ['Infigratinib', 'A pill that blocks FGFR1 to 3. Late-stage trial in achondroplasia: about 1.7 cm more growth a year than placebo'],
+           ['Vosoritide', 'A daily injection that copies the body\'s own growth accelerator. Approved for achondroplasia: about 1.6 cm more a year'],
+           ['Erdafitinib', 'A stronger drug of the same family that blocks every FGFR. It is a bladder cancer treatment']],
+    points: ['Every result is from children with achondroplasia, whose FGFR3 is stuck on.',
+             'Nobody has tested these in normal-height children or teenagers. Whether they add height there is unknown.',
+             'They can only act on open growth plates. In adults they do nothing for height.',
+             'TYRA-300 is not sold. It exists inside clinical trials only.'],
+    risks: ['At cancer doses this drug family causes high blood phosphate, fluid under the retina, nail loss and mouth sores.',
+            'Children\'s trials use far lower doses and report milder effects so far.',
+            'People born with FGFR3 switched off are tall, and also have hearing loss and bent fingers. Blocking it is not free.',
+            'Long-term effects on a normal skeleton are unknown.'],
+    more: [['How the brake works', 'Growth plates are discs of cartilage. A receptor on the cartilage cells called FGFR3 tells them to slow down. In achondroplasia one mutation jams that receptor in the on position, so the bones grow slowly. These drugs either block the receptor (TYRA-300, infigratinib) or boost the opposing signal (vosoritide). See [[how-height]].'],
+           ['Why TYRA-300 gets the attention', 'Older drugs in this family hit FGFR1 and FGFR2 as well, which causes the phosphate and eye problems. TYRA-300 was designed to hit FGFR3 alone, so the hope is fewer side effects at a dose that works. That is still being tested.']] },
+
+  /* ================= how it works ================= */
+  { id: 'how-height', title: 'How height grows', cat: 'science', img: 'hand',
+    what: 'You get taller only at the growth plates. When they close, height is final.',
+    rows: [['Growth plate', 'A disc of cartilage near each end of every long bone'], ['How it lengthens bone', 'Cartilage cells multiply, swell, then turn into bone. New cartilage forms above'],
+           ['Accelerators', 'Growth hormone, IGF-1, thyroid hormone, sex hormones early in puberty, CNP'], ['The brake', 'FGFR3, a receptor that slows the cartilage cells'],
+           ['What closes the plate', 'Oestrogen, in both sexes. Boys make it from testosterone'], ['When', 'About 14 to 16 in girls, 16 to 19 in boys'], ['After closing', 'The plate is solid bone. Nothing lengthens it']],
+    points: ['Height is about 80% genetic, spread over hundreds of genes.', 'Rough prediction: average your parents\' heights, add 6.5 cm for a boy or subtract 6.5 cm for a girl. Most people land within 8 cm of that.', 'Peak growth in puberty is about 8 to 10 cm a year.', 'You shrink 1 to 2 cm through the day as the discs in the spine compress.'],
+    more: [['Why late bloomers end up tall', 'The later puberty starts, the longer the plates stay open before oestrogen closes them. Early puberty gives an early spurt and an early stop.'],
+           ['Where each drug acts', 'Growth hormone presses the accelerator ([[hgh]]). Hormone blockers delay the closing signal ([[blockers]]). FGFR3 drugs release the brake ([[growth-plate-drugs]]). All three need an open plate to act on.'],
+           ['How doctors check', 'An X-ray of the left hand shows every plate in the wrist and fingers. Comparing it with reference images gives a "bone age" and tells how much growing is left.']] },
+
+  { id: 'puberty', title: 'Puberty and the face', cat: 'science',
+    what: 'Most of the adult face is built during puberty, by sex hormones.',
+    rows: [['Starts', 'About 8 to 13 in girls, 9 to 14 in boys'], ['Lower jaw', 'Grows forward and down. In men it keeps growing into the early twenties'], ['Brow ridge and nose', 'Enlarge under testosterone'], ['Cheeks', 'Childhood fat thins out'], ['Skin', 'Oil glands switch on. Acne starts'], ['Hair', 'Beard and body hair, driven by DHT']],
+    points: ['No signs of puberty by 13 in girls or 14 in boys is worth a doctor\'s visit.', 'A "late bloomer" starts late and catches up, often ending taller.', 'The forum\'s "pubertymaxxing" means adding hormones during this window. See [[blockers]] and [[steroids]] for what that risks.'] },
+
+  { id: 'how-bone', title: 'How bone changes', cat: 'science', img: 'jawbone',
+    what: 'Bone is alive and rebuilds itself. It changes density under load. It does not grow new shapes.',
+    rows: [['Remodelling', 'One cell type dissolves old bone, another lays new. About a tenth of the skeleton is replaced each year'], ['Load', 'Bone under regular load gets denser and slightly thicker over months'], ['Impact', 'Bleeding and scar tissue over the bone. Fractures heal back toward the original shape'], ['Growth', 'New length and projection come only from growth plates and growth centres'], ['Ageing', 'Eye sockets widen, the midface flattens, and the jaw shrinks, faster after tooth loss']],
+    points: ['What does move adult bone: braces (teeth through bone), surgery, and slow stretching of a cut bone, which is how limb lengthening works.', 'Bone smashing: repeated blows build scar tissue over the bone, which can read as added projection. New bone has not been shown. See [[bonesmashing]].', 'Why chewing does not widen the jaw bone: the muscle on top grows, the bone under it does not move outward.'] },
+
+  { id: 'how-muscle', title: 'How muscle grows', cat: 'science',
+    what: 'Tension on a muscle signals it to build more protein than it breaks down.',
+    rows: [['The trigger', 'Hard sets close to your limit'], ['The response', 'Each fibre adds protein and gets thicker'], ['The fuel', 'Protein for material, calories for energy, sleep for repair'], ['Hormones', 'Testosterone and growth factors amplify the response'], ['Speed', 'Beginners: about 0.5 to 1 kg a month. It halves each year after'], ['Limit', 'Set by frame, muscle shape and genetics']],
+    points: ['Muscle you have built returns faster after a break, because the fibres keep their extra nuclei.', 'Shoulder width comes from the collarbones (fixed) plus the shoulder muscle on top (trainable).', 'How to do it: [[muscle]].'] },
+
+  { id: 'how-fat', title: 'How fat is stored and lost', cat: 'science',
+    what: 'Fat cells fill when you eat more than you burn and empty when you eat less.',
+    rows: [['Storage', 'Fat cells swell with stored fat'], ['Loss', 'Stored fat is broken down for energy. Most of it leaves as carbon dioxide you breathe out'], ['Cell number', 'Stays about the same. Cells shrink, they do not vanish'], ['Where it goes on', 'Set by genes and sex hormones'], ['Face', 'Cheeks, under the chin and along the jaw'], ['Water weight', 'Salt and carbohydrate hold water. It shifts by a kilo or two overnight']],
+    points: ['You cannot choose where fat comes off. Exercises for one area do not burn the fat over it.', 'Fast scale changes are water. Fat changes over weeks.', 'After weight loss, hunger hormones stay raised for a long time. That is why regain is common.', 'How to do it: [[get-lean]].'] },
+
+  { id: 'how-skin', title: 'How skin works', cat: 'science',
+    what: 'A thin outer layer that renews monthly, over a thick layer of collagen that does not.',
+    rows: [['Outer layer', 'Renews about every 4 weeks. Why products take 8 to 12 weeks to show'], ['Deep layer', 'Collagen and elastin give firmness and spring'], ['Oil glands', 'Switched on by sex hormones in puberty'], ['Acne', 'Extra oil, a pore blocked by dead cells, bacteria, then inflammation'], ['Ageing', 'UV breaks down collagen. That is most of it'], ['Colour', 'Melanin from sun and genes, plus plant pigments from food']],
+    points: ['Each acne treatment hits one link: retinoids unblock pores, benzoyl peroxide kills bacteria, isotretinoin shrinks the oil glands.', 'What is in each product: [[in-skin]].', 'Routine: [[skin]].'] },
+
+  { id: 'how-hair', title: 'How hair loss works', cat: 'science',
+    what: 'A hormone called DHT shrinks the follicles on top of the scalp, in men who inherit the sensitivity.',
+    rows: [['DHT', 'Made from testosterone by an enzyme in the skin and prostate'], ['On the scalp', 'Each growth cycle the follicle gets smaller, until the hair is fine and short'], ['Back and sides', 'Not sensitive. Why transplants take hair from there'], ['Beard', 'The opposite: DHT makes it grow'], ['Normal shedding', '50 to 100 hairs a day']],
+    points: ['The gene pattern comes from both parents, not only the mother\'s side.', 'Follicles that have fully closed do not come back. That is why early treatment matters.', 'Drugs: [[in-hair]]. Plan: [[hair]].'] },
+
+  { id: 'hormones', title: 'Hormones that shape looks', cat: 'science',
+    what: 'The body\'s signals for growth, muscle, fat, skin and sleep.',
+    rows: [['Testosterone', 'Muscle, bone thickness, jaw and brow growth in puberty, body hair, oil glands'], ['DHT', 'Beard, body hair, acne, and scalp hair loss'], ['Oestrogen', 'Closes growth plates, shapes fat distribution, protects bone'], ['Growth hormone', 'Tells the liver to make IGF-1. Released in deep sleep'], ['IGF-1', 'Drives growth plates, muscle and organ growth'],
+           ['Cortisol', 'The stress hormone. Breaks down muscle, raises appetite'], ['Insulin', 'Stores sugar and fat after meals'], ['Thyroid hormone', 'Sets metabolic rate. Needed for growth'], ['Melatonin', 'Signals night'], ['Leptin and ghrelin', 'Fullness and hunger']],
+    points: ['Levels inside the normal range explain little of the difference in looks between people.', 'A blood test is the only way to know a level. Symptoms lists online fit everyone.'] },
+
+  /* ================= what's inside ================= */
+  { id: 'in-hgh', title: 'Growth hormone and IGF-1', cat: 'inside',
+    what: 'What HGH actually is, and what is in the vial.',
+    rows: [['What it is', 'A protein of 191 amino acids, made by a gland under the brain'], ['The drug', 'Somatropin: an identical copy grown in engineered bacteria'], ['Form', 'A powder or liquid injected under the skin. Swallowed, it would be digested like food'], ['How it acts', 'The liver responds by making IGF-1, which does most of the work'], ['In the body', 'Released in pulses, mostly in deep sleep. Each pulse clears within hours'], ['MK-677', 'Not growth hormone. A small molecule that copies the hunger hormone and makes the gland release more'],
+           ['Black-market vials', 'Lab tests often find the wrong dose or a different hormone altogether']],
+    points: ['What it does and does not do: [[hgh]].', 'Why it only adds height before the plates close: [[how-height]].'] },
+
+  { id: 'in-growth', title: 'FGFR3 blockers and vosoritide', cat: 'inside',
+    what: 'Two kinds of molecule that push the same switch from opposite sides.',
+    rows: [['FGFR3', 'A receptor on growth-plate cartilage cells. When it fires, the cells slow down'], ['TYRA-300, infigratinib, erdafitinib', 'Small molecules, taken as pills. They sit in the receptor\'s energy pocket so it cannot fire'], ['Selectivity', 'Erdafitinib blocks FGFR1 to 4. Infigratinib 1 to 3. TYRA-300 mainly 3'], ['Why selectivity matters', 'FGFR1 controls blood phosphate and FGFR2 the eye and skin. Hitting them causes the side effects'], ['Vosoritide', 'A modified copy of CNP, a natural peptide that counters the FGFR3 signal. Injected daily']],
+    points: ['Trials, results and risks: [[growth-plate-drugs]].'] },
+
+  { id: 'in-steroids', title: 'Testosterone, steroids and SARMs', cat: 'inside',
+    what: 'One hormone and its chemical relatives.',
+    rows: [['Testosterone', 'A steroid hormone the body builds from cholesterol'], ['Injectable forms', 'Testosterone with a fatty tail attached, dissolved in oil. The tail makes it release over days'], ['Anabolic steroids', 'Testosterone with the molecule altered to change strength and side effects'], ['Oral steroids', 'Altered again to survive the liver, which is why they strain it'], ['SARMs', 'Not steroids. Newer molecules aimed at the same receptor. None are approved'],
+           ['Why natural production stops', 'The brain senses plenty of hormone and stops signalling the testicles'], ['Underground products', 'Analyses of online SARMs found about half did not contain what the label said']],
+    points: ['Effects and risks: [[steroids]].', 'What the hormone does normally: [[hormones]].'] },
+
+  { id: 'in-peptides', title: 'Peptides', cat: 'inside',
+    what: 'A peptide is a short chain of amino acids. A protein is a long one.',
+    rows: [['Why they are injected', 'The gut digests them like any protein'], ['How they are sold online', 'Freeze-dried powder in a vial, mixed with sterile water by the buyer'], ['"For research use only"', 'Means nobody checked purity, dose or sterility'], ['BPC-157', 'A 15-piece fragment of a stomach protein'], ['TB-500', 'A fragment of a wound-healing protein'], ['GHK-Cu', 'Three amino acids bound to copper. Used in skin creams'], ['Melanotan II', 'A copy of the hormone that tells skin to make pigment'], ['CJC-1295, ipamorelin', 'Signals that make the gland release growth hormone'], ['Semaglutide, tirzepatide', 'Peptides too. The licensed versions are factory-made to drug standards']],
+    points: ['What studies exist for each: [[peptides]].', 'The main danger is not the peptide. It is not knowing what is in the vial, and injecting it.'] },
+
+  { id: 'in-glp1', title: 'Weight-loss injections', cat: 'inside',
+    what: 'Long-lasting copies of gut hormones that tell the brain you are full.',
+    rows: [['GLP-1', 'A hormone the gut releases after eating. It slows the stomach and signals fullness'], ['The natural one', 'Lasts a few minutes'], ['Semaglutide', 'GLP-1 with a fatty chain attached so it lasts a week'], ['Tirzepatide', 'Acts on GLP-1 and a second gut hormone, GIP'], ['Retatrutide', 'Acts on three: GLP-1, GIP and glucagon'], ['Unlicensed vials', 'Same risks as any online peptide. See [[in-peptides]]']],
+    points: ['Results and risks: [[glp1]].'] },
+
+  { id: 'in-hair', title: 'Hair-loss drugs', cat: 'inside',
+    what: 'Two drugs lower the hormone that shrinks follicles. One feeds the follicle.',
+    rows: [['Finasteride', 'Blocks the main enzyme that turns testosterone into DHT. Scalp DHT falls by about two thirds'], ['Dutasteride', 'Blocks both forms of the enzyme. DHT falls by about 90%'], ['Minoxidil', 'An old blood-pressure drug. Keeps follicles in the growing phase longer'], ['Why minoxidil fails for some', 'It must be activated by an enzyme in the follicle, and some people have little of it'], ['Ketoconazole shampoo', 'An antifungal with a mild effect against DHT in the scalp'], ['Transplant', 'Moves DHT-resistant follicles from the back of the head']],
+    points: ['How well each works: [[hair]].', 'The biology: [[how-hair]].'] },
+
+  { id: 'in-skin', title: 'Skincare ingredients', cat: 'inside',
+    what: 'What the active ingredients are and what each one does.',
+    rows: [['Tretinoin', 'Retinoic acid, the active form of vitamin A. Speeds cell turnover and builds collagen'], ['Adapalene', 'A synthetic retinoid. Gentler, sold without prescription in many countries'], ['Retinol', 'A weaker form the skin has to convert first'], ['Isotretinoin', 'A retinoid taken by mouth. Shrinks the oil glands'], ['Benzoyl peroxide', 'Releases oxygen that kills acne bacteria. They do not become resistant'], ['Salicylic acid', 'Dissolves in oil, so it clears inside pores'], ['Azelaic acid', 'Calms redness and fades dark marks'], ['Niacinamide', 'Vitamin B3. Less oil and redness'], ['Vitamin C serum', 'An antioxidant. Unstable, so many products are weak by the time they are used'],
+           ['Mineral sunscreen', 'Zinc oxide or titanium dioxide'], ['Chemical sunscreen', 'Molecules that absorb UV and release it as heat'], ['SPF', 'Measures UVB protection only. "Broad spectrum" adds UVA'], ['Moisturiser', 'Water-binders such as glycerin, plus sealants such as petrolatum']],
+    points: ['Routine: [[skin]].', 'How acne and ageing happen: [[how-skin]].'] },
+
+  { id: 'in-injectables', title: 'Fillers, botox and implants', cat: 'inside',
+    what: 'What is put under the skin in cosmetic procedures.',
+    rows: [['Hyaluronic acid filler', 'A gel of a sugar chain found naturally in skin. Lasts 6 to 18 months. An enzyme can dissolve it'], ['Collagen-stimulating fillers', 'Calcium or lactic-acid particles. Cannot be dissolved'], ['Botox', 'Botulinum toxin. Blocks the nerve signal to a muscle for 3 to 4 months'], ['Botox in the jaw', 'Shrinks the chewing muscle and narrows the lower face'], ['Fat dissolver', 'A bile acid that destroys fat cells where it is injected'], ['Fat grafting', 'Your own fat moved from the body to the face'],
+           ['Implants', 'Solid silicone, porous plastic, or a custom piece milled from a scan of your skull'], ['Fixing implants', 'Titanium screws into the bone']],
+    points: ['Which procedure changes what: [[surgery]].', 'The serious risk with any filler is injection into an artery. That is why who injects matters more than which product.'] },
+
+  { id: 'in-supplements', title: 'Supplements', cat: 'inside',
+    what: 'What common supplements are, and whether they do anything.',
+    rows: [['Creatine', 'A compound the body makes from amino acids. Stores quick energy in muscle. 3 to 5 g a day. Works'], ['Protein powder', 'Milk or plant protein, dried. It is food'], ['Caffeine', 'Blocks the brain\'s tiredness signal. Improves training. Costs sleep if taken late'], ['Vitamin D', 'Useful if you are low or get little sun. Nothing extra if you are not'], ['Fish oil', 'Omega-3 fats. Modest skin and heart effects'],
+           ['Zinc, magnesium, iron', 'Help only if a test shows you are low'], ['Collagen', 'Digested into amino acids. Small skin studies, mostly company-funded'], ['Multivitamin', 'Covers gaps in a poor diet. No effect on looks'], ['Biotin', 'Helps hair only in true deficiency, which is rare'], ['Melatonin', 'Shifts the body clock. Small doses work as well as large'], ['Ashwagandha', 'Small, mixed studies on stress and testosterone'], ['"Testosterone boosters"', 'Do not raise testosterone meaningfully'], ['"Height pills"', 'Vitamins and amino acids. They do not lengthen bone']],
+    points: ['Supplements are not tested before sale. Buy brands that publish third-party lab testing.'] }
+];
+
+// Extra detail for pages defined in docs.js
+export const MORE = {
+  hgh: [['Why the plate matters', 'Growth hormone raises IGF-1, and IGF-1 makes growth-plate cartilage multiply. With open plates that means longer bones. With closed plates there is nothing to lengthen, so the extra IGF-1 goes to soft tissue, organs, and the bones of the jaw, hands and feet, which thicken instead. See [[how-height]] and [[in-hgh]].'],
+        ['What the forum guide says', 'The top-rated guide agrees that height gain needs open plates. It also describes "stacks" with insulin, testosterone and hormone blockers. Each addition brings its own risks, covered in [[steroids]] and [[blockers]].']],
+  'grow-taller': [['The newest idea on the forum', 'Drugs that release the growth plate\'s natural brake, such as TYRA-300. They are in trials for children with dwarfism and untested in anyone else. See [[growth-plate-drugs]].'],
+                  ['Habits that protect height while growing', '[[sleep]], [[eating]] and enough [[sun]] or vitamin D. They do not add height beyond your genes. They stop you losing some of it.']],
+  wins: [['Daily habits', 'The first six items all rest on [[sleep]], [[eating]], [[sun]] and [[posture]].']],
+  steroids: [['What is in them', 'See [[in-steroids]].']],
+  peptides: [['What a peptide is', 'See [[in-peptides]].']],
+  glp1: [['How they work', 'See [[in-glp1]].']],
+  blockers: [['Why oestrogen', 'Oestrogen is the signal that closes growth plates in both sexes. See [[how-height]].']]
+};
