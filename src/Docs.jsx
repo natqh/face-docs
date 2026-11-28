@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CATS, GROUPS, PAGES, PAGE, IMAGES } from './docs.js';
+import { CATS, GROUPS, PAGES, PAGE, IMAGES, SAFE_NOTE } from './docs.js';
 import { FACE } from './face.js';
 import CountUp from './components/reactbits/CountUp/CountUp.jsx';
 import BranchedMenu from './components/reactbits/BranchedMenu/BranchedMenu.jsx';
@@ -162,6 +162,7 @@ export default function Docs({ pageId }) {
           {page.tool === 'bmi' && <Bmi />}
           {page.rows && <Table rows={page.rows} head={page.head} />}
           {page.works && <><h2>What works</h2><Table rows={page.works} /></>}
+          {page.safe && <><h2>How to do it safely</h2><p className="note">{SAFE_NOTE}</p><Table rows={page.safe} /></>}
           {page.points && <List items={page.points} />}
           {page.risks && <><h2>Risks</h2><List items={page.risks} /></>}
           {page.skip && <><h2>Disputed or risky</h2><List items={page.skip} /></>}

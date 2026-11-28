@@ -178,3 +178,5 @@ ninja-keys::part(ninja-input){font-size:16px}
 #docs .side .group:last-child{margin-bottom:0}
 #docs .side .group .branched-menu__section{border-bottom:0}
 #docs .side .group .branched-menu__head{padding:8px 4px}
+
+#docs .note{font-size:13px;color:var(--muted);margin:0 0 8px}
