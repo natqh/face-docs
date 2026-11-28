@@ -135,8 +135,7 @@ export default function Docs({ pageId }) {
       <button className="menu-btn" type="button" aria-expanded={menu} onClick={() => setMenu(m => !m)}>Pages</button>
       <div className="side">
         {MENU.map(group => (
-          <section key={group.title} className="group">
-            <h2>{group.title}</h2>
+          <section key={group.title} className="group" aria-label={group.title}>
             <BranchedMenu items={group.items} defaultOpen={group.items.findIndex(s => s.children.some(k => k.value === page.id))} defaultActive={page.id}
               onSelect={id => { location.hash = href(id); }} width={222} rowHeight={30} indent={30} trunk={10} radius={8} fontSize={13}
               color="#c3c4c8" accentColor="#ffffff" lineColor="#3a3b40" />

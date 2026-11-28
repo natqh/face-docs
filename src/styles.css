@@ -174,7 +174,7 @@ ninja-keys::part(ninja-input){font-size:16px}
 #docs table:has(thead th:nth-child(3)):not(:has(thead th:nth-child(4))):not(.sheet) td:nth-child(2){width:30%}
 
 /* menu groups */
-#docs .side .group{margin-bottom:22px}
-#docs .side .group h2{margin:0 0 2px 4px;font-size:11.5px;font-weight:600;color:var(--muted)}
+#docs .side .group{padding:6px 0;border-bottom:1px solid var(--line)}
+#docs .side .group:last-child{border-bottom:0}
 #docs .side .group .branched-menu__section{border-bottom:0}
 #docs .side .group .branched-menu__head{padding:8px 4px}
