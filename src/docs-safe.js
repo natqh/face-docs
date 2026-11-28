@@ -45,16 +45,23 @@ export const SAFE = {
     ['Fat-dissolving injections', 'Licensed only for under the chin. Off-label cheek use risks facial nerve injury']
   ],
   'forum-eyes': [
-    ['Eye-drop fat loss', 'Do not apply glaucoma drops to the skin to shrink fat. Effects can be one-sided and partly permanent'],
-    ['Squinting, tape', 'Hypoallergenic tape, removed gently, not worn overnight. Stop at irritation'],
-    ['Minoxidil on brows', 'Cotton bud, brows only, never near the eye. Wash hands after'],
-    ['Lash serum, Latisse', 'Prescription. Apply to the upper lash line only with the supplied brush, once a night. Blot excess. Expect darker lid skin. Light eyes can turn permanently browner'],
-    ['Upper-lid and aegyo sal filler', 'Oculoplastic surgeon or very experienced injector only. ' + ER + ' if vision changes during or after'],
-    ['Oral minoxidil', 'Doctor only. Check blood pressure and heart rate'],
-    ['Lash lift, extensions', 'Licensed technician. Patch-test glue 48 hours before. Give lashes breaks'],
-    ['Lumify drops', 'At most once a day, not daily long term. Stop if rebound redness'],
-    ['Eye-colour laser and implants', 'Not recommended. If considered, an independent ophthalmologist opinion first'],
-    ['Eye-corner and rim surgery', 'Oculoplastic surgeon. See [[eye-surgery]]']
+    ["Eye-drop fat loss","Do not apply glaucoma drops to the skin to shrink fat. The effect can be one-sided and partly permanent"],
+    ["Squinting and \"hunter eye\" training","No routine changes the lid. For photos: relax the forehead, lift the lower lids very slightly, keep the brows level. Holding a squint for long periods deepens crow's feet"],
+    ["Eyelid tape","Hypoallergenic eyelid tape on clean, oil-free lids. Place along the crease you want and press for 10 seconds. Remove slowly after wetting with makeup remover. Never overnight, never on irritated skin"],
+    ["Minoxidil on brows","1. Wash and dry the brows. 2. Dip a cotton bud in 5% solution and squeeze it nearly dry. 3. Stroke along the brow hair only, staying 1 cm above the lid. 4. Once a day, at night. 5. Wash hands. 6. Rinse the eye with water at once if any gets in. Judge at 3 to 4 months"],
+    ["Latisse (bimatoprost) for lashes","Prescription. 1. Remove makeup and contact lenses. 2. One drop on a fresh sterile brush. 3. Draw it along the upper lash line from inner to outer corner, where lashes meet skin. 4. Blot excess. 5. New brush for the other eye. 6. Never on the lower lid. 7. Lenses back in after 15 minutes. Results at 8 to 16 weeks"],
+    ["Castor oil","Clean spoolie, tiny amount on the lashes at night. It conditions; it does not grow hair. Stop at irritation"],
+    ["Lash lift and tint","Licensed technician. Patch-test the solution 48 hours before. Every 6 to 8 weeks at most"],
+    ["Lash extensions","Licensed technician. Patch-test the glue. Ask for lightweight lashes. Have them removed professionally, never pulled off. Break every few months"],
+    ["Brow shaping","1. Brush brows up. 2. Start in line with the side of the nose, arch above the outer edge of the iris, tail on a line from the nostril past the outer eye corner. 3. Pluck strays below the brow only, one at a time, in good light. 4. Trim long hairs above the line. 5. Leave the top edge alone"],
+    ["Brow lamination and tint","Licensed technician. Patch test. Every 6 to 8 weeks at most"],
+    ["Concealer for dark circles","Peach or orange corrector on blue or brown darkness, thin layer. Skin-tone concealer over it. Tap in with a ring finger, do not rub. Set lightly"],
+    ["Lumify (brimonidine) drops","One drop per eye, at most once a day, on days that matter, not daily for months. Contact lenses out first, back in after 10 minutes. Stop if redness rebounds"],
+    ["Upper-lid and aegyo sal filler","Oculoplastic surgeon or very experienced injector only. Ask how many they do a month, whether they use a cannula, and whether they keep the dissolving enzyme on site. Call emergency services if vision changes during or after"],
+    ["Fat grafting for hooding","Oculoplastic surgeon. Expect part of the fat to be reabsorbed and a possible second session"],
+    ["Oral minoxidil for lashes","Doctor only. Blood pressure and heart rate checks"],
+    ["Eye-colour laser and implants","Not recommended. An independent ophthalmologist opinion first"],
+    ["Eye-corner and rim surgery","Oculoplastic surgeon. See [[eye-surgery]]"]
   ],
   'forum-nose': [
     ['Clips, taping', 'If used, minutes not hours, no broken skin. Stop at redness'],
