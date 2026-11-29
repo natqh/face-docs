@@ -101,6 +101,9 @@ export const DEEP_PAGES = [
       ['Blocked nose', 'Mouth breathing, dry mouth on waking', 'Allergy treatment or an ENT review. See [[breathing]]']
     ] },
 
+  { id: 'planner', title: 'Daily planner', cat: 'sleep', tool: 'planner',
+    what: 'Set your wake time and training split, and this lays out the day: light, food, training, walks, skin and wind-down, each linked to the page its timing comes from.' },
+
   /* ================= nutrition ================= */
   { id: 'calories', title: 'Calories and targets', cat: 'nutrition',
     what: 'How to set the number that decides whether you gain or lose.',

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { CATS, GROUPS, PAGES, PAGE, IMAGES, SAFE_NOTE } from './docs.js';
 import { FACE } from './face.js';
 import CountUp from './components/reactbits/CountUp/CountUp.jsx';
+import Planner from './Planner.jsx';
 import BranchedMenu from './components/reactbits/BranchedMenu/BranchedMenu.jsx';
 import Dock from './components/reactbits/Dock/Dock.jsx';
 import 'ninja-keys';
@@ -164,6 +165,7 @@ export default function Docs({ pageId }) {
             )}
           </div>
           {page.tool === 'bmi' && <Bmi />}
+          {page.tool === 'planner' && <Planner />}
           {page.rows && <Table rows={page.rows} head={page.head} />}
           {page.works && <><h2>What works</h2><Table rows={page.works} /></>}
           {page.points && <List items={page.points} />}
