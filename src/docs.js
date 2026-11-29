@@ -15,13 +15,14 @@ import { DEEP_PAGES, RECAT } from './docs-deep.js';
 import { FORUM_PAGES_2, EYE_ROWS } from './docs-forum2.js';
 import { SAFE, SAFE_NOTE } from './docs-safe.js';
 import { FORUM_PAGES_3 } from './docs-forum3.js';
+import { COMPOUND_PAGES } from './docs-compounds.js';
 export { SAFE_NOTE };
 
 export const CATS = [
   ['start', 'Start'], ['face', 'Proportions'], ['eyes', 'Eyes'], ['mid', 'Midface'], ['jaw', 'Jaw and chin'], ['profile', 'Side profile'], ['body', 'Body'],
   ['sleep', 'Sleep'], ['nutrition', 'Nutrition'], ['training', 'Training'], ['sun', 'Sun and light'], ['life', 'Other habits'],
   ['improve', 'Improve'], ['methods', 'Forum methods'], ['skinhair', 'Skin and hair'], ['style', 'Style and presence'], ['proc', 'Procedures'],
-  ['drugs', 'Hormones and drugs'], ['science', 'How it works'], ['inside', "What's inside"]
+  ['drugs', 'Hormones and drugs'], ['compounds', 'Compounds in depth'], ['science', 'How it works'], ['inside', "What's inside"]
 ];
 
 // Real photographs and X-rays from Wikimedia Commons, loaded from there.
@@ -31,7 +32,7 @@ export const GROUPS = [
   ['Measurements', ['face', 'eyes', 'mid', 'jaw', 'profile', 'body']],
   ['Lifestyle', ['sleep', 'nutrition', 'training', 'sun', 'life']],
   ['Improving', ['improve', 'methods', 'skinhair', 'style', 'proc']],
-  ['Science', ['drugs', 'science', 'inside']]
+  ['Science', ['drugs', 'compounds', 'science', 'inside']]
 ];
 
 const C = 'https://commons.wikimedia.org/wiki/File:';
@@ -274,7 +275,7 @@ const BASE_PAGES = [
 
 // all pages, in sidebar order, with any extra detail blocks attached
 const order = Object.fromEntries(CATS.map(([cat], i) => [cat, i]));
-export const PAGES = [...BASE_PAGES, ...EXTRA_PAGES, ...EXTRA_PAGES_2, ...METHOD_PAGES, ...FORUM_PAGES_2, ...FORUM_PAGES_3, ...DEEP_PAGES]
+export const PAGES = [...BASE_PAGES, ...EXTRA_PAGES, ...EXTRA_PAGES_2, ...METHOD_PAGES, ...FORUM_PAGES_2, ...FORUM_PAGES_3, ...COMPOUND_PAGES, ...DEEP_PAGES]
   .map(p => (p.safe || !SAFE[p.id] ? p : { ...p, safe: SAFE[p.id] }))
   .map(p => (p.id === 'forum-eyes' ? { ...p, rows: [...p.rows, ...EYE_ROWS] } : p))
   .map(p => (RECAT[p.id] ? { ...p, cat: RECAT[p.id] } : p))

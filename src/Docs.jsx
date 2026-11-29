@@ -166,12 +166,13 @@ export default function Docs({ pageId }) {
           {page.tool === 'bmi' && <Bmi />}
           {page.rows && <Table rows={page.rows} head={page.head} />}
           {page.works && <><h2>What works</h2><Table rows={page.works} /></>}
-          {page.safe && <><h2>How to do it safely</h2><p className="note">{SAFE_NOTE}</p><Table rows={page.safe} /></>}
           {page.points && <List items={page.points} />}
+          {page.sheet && <Sheet />}
+          {/* explanation first, then risks, then what to do about them */}
+          {page.more && page.more.map(([head, text]) => <section key={head} className="more"><h2>{head}</h2><p>{inline(text)}</p></section>)}
           {page.risks && <><h2>Risks</h2><List items={page.risks} /></>}
           {page.skip && <><h2>Disputed or risky</h2><List items={page.skip} /></>}
-          {page.sheet && <Sheet />}
-          {page.more && page.more.map(([head, text]) => <section key={head} className="more"><h2>{head}</h2><p>{inline(text)}</p></section>)}
+          {page.safe && <><h2>How to do it safely</h2><p className="note">{SAFE_NOTE}</p><Table rows={page.safe} /></>}
           {page.skull && <p><a href={'#/skull/' + page.skull}>See the {FACE[page.skull].name.toLowerCase()} on the 3D skull</a></p>}
           <p className="pager">
             {prev ? <a href={href(prev.id)}>Previous: {prev.title}</a> : <span />}

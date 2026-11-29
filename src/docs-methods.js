@@ -115,7 +115,7 @@ export const METHOD_PAGES = [
     head: HEAD,
     rows: [
       ['Sleep and food', 'Reach full genetic height', 'Supported. Poor sleep and under-eating in childhood cost height', 'None'],
-      ['HGH', 'Extra centimetres while plates are open', 'Short children treated for years: about 4 to 6 cm. Closed plates: none. See [[hgh]]', 'See [[hgh]]'],
+      ['HGH [[c-hgh|(in depth)]]', 'Extra centimetres while plates are open', 'Short children treated for years: about 4 to 6 cm. Closed plates: none. See [[hgh]]', 'See [[hgh]]'],
       ['Hormone blockers', 'Keeps plates open longer', 'Short boys: predicted height up about 5 cm, measured gains less certain. See [[blockers]]', 'Spine bone changes, weaker bones'],
       ['Both together', 'More than either alone', 'One trial in short pubertal boys found the combination added more growth over two years than either drug alone', 'The risks of both'],
       ['Growth-plate drugs such as TYRA-300', 'Releases the brake on growth', 'Tested only in children with dwarfism. See [[growth-plate-drugs]]', 'Unknown in normal skeletons'],
