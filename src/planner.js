@@ -22,6 +22,40 @@ export const GOALS = {
   lean: { label: 'Build muscle slowly', page: 'muscle' }
 };
 
+// What you want out of it. Each one adds blocks to the day.
+export const FOCUS = {
+  lean: { label: 'Get leaner', note: 'The biggest single change to most faces' },
+  frame: { label: 'Build the frame', note: 'Shoulders, back and neck' },
+  skin: { label: 'Skin', note: 'Texture, tone and ageing' },
+  hair: { label: 'Hair', note: 'Keep what you have, treat the scalp' },
+  sleep: { label: 'Fix sleep', note: 'Timing, room and wind-down' },
+  face: { label: 'Jaw and face', note: 'What habits can and cannot move' },
+  teeth: { label: 'Teeth and smile', note: 'The cheapest high-return area' },
+  posture: { label: 'Posture and height', note: 'Costs nothing and shows immediately' }
+};
+
+// Specific complaints. Each one adds a targeted block with its page.
+export const CONCERNS = {
+  acne: { label: 'Acne or breakouts', page: 'acne' },
+  shedding: { label: 'Hair shedding', page: 'forum-hair' },
+  circles: { label: 'Dark circles', page: 'dark-circles' },
+  puffy: { label: 'Puffy face in the morning', page: 'sleep-face' },
+  snore: { label: 'Snoring or blocked nose', page: 'sleep-problems' },
+  redness: { label: 'Redness', page: 'skin-types' },
+  dry: { label: 'Dry or tight skin', page: 'skin-routine' },
+  tired: { label: 'Tired all day', page: 'sleep-timing' }
+};
+
+export const EQUIP = {
+  gym: { label: 'Full gym' },
+  home: { label: 'Home, bands or dumbbells' },
+  none: { label: 'Nothing at all' }
+};
+export const TIMES = {
+  30: { label: '30 minutes' }, 45: { label: '45 minutes' },
+  60: { label: '1 hour' }, 90: { label: '1.5 hours' }
+};
+
 // Each training session: the exercises, and which docs page it comes from.
 export const SESSIONS = {
   'Full body': { page: 'training-basics', mins: 60, work: [
@@ -38,6 +72,13 @@ export const SESSIONS = {
     ['Band or bottle lateral raise', '3 x 15-20', 'Side shoulder'],
     ['Single-leg hip thrust', '3 x 10-15', 'Glutes'],
     ['Neck curl', '2 x 15-20', 'Start with bodyweight only']] },
+  Bodyweight: { page: 'home-training', mins: 40, work: [
+    ['Split squat', '3 x 10-15 each leg', 'Slow down, pause at the bottom. Hold a bag of books when it gets easy'],
+    ['Push-up, feet raised', '3 x to 2 reps short', 'Raising the feet shifts the load to the upper chest and shoulders'],
+    ['Inverted row under a table', '3 x to 2 reps short', 'The only bodyweight pull without a bar. Pulling is what builds the frame'],
+    ['Pike push-up', '3 x 6-12', 'Shoulders, the closest bodyweight version of an overhead press'],
+    ['Single-leg hip thrust', '3 x 10-15', 'Glutes'],
+    ['Neck curl and extension', '2 x 15-20', 'Bodyweight only, slow. Stop at any dizziness or tingling']] },
   Upper: { page: 'train-frame', mins: 65, work: [
     ['Overhead press', '3 x 6-10', 'Front and side shoulder'],
     ['Pull-up or lat pulldown', '4 x 6-12', 'Lats, which give the V taper'],
@@ -114,11 +155,19 @@ export function nutrition({ sex = 'male', age = 25, kg, cm, activity = 'moderate
 }
 
 /** Build one day as phases of blocks. */
-export function buildDay({ wake, train = 'Rest', age = 25, hours, trainWhen = 'evening', h24 = false, n = null }) {
+export function buildDay({ wake, train = 'Rest', age = 25, hours, trainWhen = 'evening', h24 = false, n = null,
+  focus = [], concerns = [], equip = 'gym', mins = 60 }) {
   const need = hours || sleepNeed(age);
   const bed = wake - need * 60;
   const isRest = train === 'Rest';
-  const S = SESSIONS[train];
+  const want = k => focus.includes(k);
+  const has = k => concerns.includes(k);
+  // No gym means the home session, whatever split was picked.
+  const S0 = SESSIONS[isRest ? 'Rest' : equip === 'gym' ? train : equip === 'home' ? 'Home full body' : 'Bodyweight'];
+  // Trim the session to the time you said you have, keeping the first exercises.
+  const fit = Math.max(2, Math.floor((mins - 13) / 8));
+  const S = isRest || S0.work.length <= fit ? S0
+    : { ...S0, mins: Math.min(S0.mins, mins), work: S0.work.slice(0, fit) };
   const P = [];
   const phase = (name, note) => { P.push({ name, note, blocks: [] }); return P[P.length - 1]; };
   const add = (p, time, title, detail, page, tag) => p.blocks.push({ time, t: fmt(time, h24), title, detail, page, tag });
@@ -170,9 +219,71 @@ export function buildDay({ wake, train = 'Rest', age = 25, hours, trainWhen = 'e
   add(night, bed + 5, 'Position', 'Back sleeping puts no pressure on the face; side and stomach sleeping press it into the pillow and add sleep lines over years. Waking sweating means the room or bedding is too warm.', 'sleep-face', 'Sleep');
   add(night, wake - 30, 'If you wake in the night', 'Once or twice is normal. Awake more than about 20 minutes: get up, keep the lights low, come back when sleepy.', 'sleep-problems', 'Sleep');
 
+  /* ---- what you picked adds to the day ---- */
+
+  if (want('skin')) {
+    add(am, wake + 30, 'Vitamin C, then SPF', 'L-ascorbic acid 10% to 20% at pH 3.5 or lower on dry skin, 60 seconds before anything else. It is a cofactor for the enzymes that cross-link collagen, and it works with sunscreen rather than instead of it.', 'skin-strengths', 'Skin');
+    add(mid, wake + 360, 'Reapply sunscreen', 'Every 2 hours outdoors. A third to half a teaspoon for face and neck, because SPF is measured at a thickness almost nobody applies.', 'sunscreen', 'Skin');
+    add(pm, bed - 70, 'Retinoid, properly', 'A pea for the whole face on completely dry skin, 20 minutes after cleansing. Every third night for 2 weeks, then every other, then nightly. Moisturiser over the top, not under. Expect it to get worse before it gets better, for about 6 weeks.', 'c-tretinoin', 'Skin');
+  }
+  if (want('hair')) {
+    add(am, wake + 35, 'Scalp check', 'Same light, same angle, hairline and crown, once a month in a photo. Pattern loss is far easier to hold than to recover, so the useful move is noticing early.', 'how-hair', 'Grooming');
+    add(pm, bed - 100, 'Wash and scalp care', 'Wash as often as your scalp needs, not on a rule. Ketoconazole or zinc pyrithione twice a week if there is flaking: Malassezia-driven inflammation makes shedding worse.', 'hair-care', 'Grooming');
+  }
+  if (want('teeth')) {
+    add(am, wake + 45, 'Brush, 2 minutes', 'Fluoride toothpaste, spit, do not rinse: rinsing washes away the fluoride you just applied. Brush before breakfast, or wait 30 minutes after, because enamel is softened by acid.', 'teeth', 'Grooming');
+    add(pm, bed - 45, 'Brush and floss', 'Floss once a day, at night. Gum health shows in the smile line long before the teeth do.', 'teeth', 'Grooming');
+  }
+  if (want('posture')) {
+    add(am, wake + 50, 'Thoracic opener', '2 minutes: foam roller or doorway stretch. A stiff upper back makes an upright chest impossible to hold however strong you are.', 'posture', 'Posture');
+    add(pm, bed - 170, 'Second posture reset', 'Chin tucks and wall slides, 10 slow reps. Holding position for hours is an endurance task, not a strength one.', 'posture', 'Posture');
+  }
+  if (want('face')) {
+    add(mid, wake + 390, 'Tongue and jaw posture', 'Lips together, teeth lightly apart, tongue resting on the palate, breathing through the nose. In adults this changes soft tissue and habit, not bone: the childhood growth evidence does not transfer. Read the page before spending years on it.', 'forum-maxilla', 'Posture');
+    add(pm, bed - 190, 'Chewing, if you do it', 'Masseter size is trainable and it does widen the lower face. Start at a few minutes a side, both sides evenly, and stop at any jaw joint clicking or pain. Hard gums and mastic have broken teeth.', 'forum-jaw', 'Train');
+  }
+  if (want('sleep')) {
+    add(mid, wake + 480, 'No naps after this', 'A late nap drops sleep pressure right when you need it highest. Before mid-afternoon and under 30 minutes, or not at all.', 'sleep-timing', 'Sleep');
+    add(pm, bed - 240, 'Room ready', '16 to 19 °C, blackout, phone charging in another room. Set it now so the wind-down is not a chore later.', 'sleep-room', 'Sleep');
+  }
+  if (want('lean')) {
+    add(am, wake + 5, 'Weigh in', 'Same time, after the toilet, before food. Daily swings of 1 to 2 kg are water. The weekly average is the number that means anything.', 'calories', 'Food');
+    add(mid, wake + 600, 'Step check', `Hit about ${n ? n.stepsK : 10},000 before the evening. Non-exercise movement falls silently as you diet, so it has to be a number, not an intention.`, 'cardio', 'Move');
+  }
+  if (want('frame')) {
+    add(mid, wake + 420, 'Neck work', '15 to 20 slow reps, curls and extensions, 2 to 3 times a week. Compound lifting alone did not grow the neck in the study that checked. Start with no added weight.', 'neck-training', 'Train');
+  }
+
+  if (has('acne')) {
+    add(am, wake + 20, 'Benzoyl peroxide or adapalene', 'One of the two, not both at the same time of day. Thin layer over the whole area, not spot-treated: you are preventing the next breakout, not treating this one. Give it 12 weeks before judging it.', 'acne', 'Skin');
+    add(pm, bed - 80, 'Wash after sweating, change the pillowcase', 'Sweat left under friction worsens acne mechanica. Pillowcase twice a week. Do not pick: picking is what turns a spot into a mark that lasts months.', 'acne', 'Skin');
+  }
+  if (has('shedding')) {
+    add(am, wake + 36, 'Shedding, first question', 'Where is it thinning? Temples and crown is pattern loss and it is progressive. All over, two to three months after a diet, illness or stress, is telogen effluvium and it usually reverses. A ferritin and thyroid panel answers the second case cheaply.', 'forum-hair', 'Grooming');
+  }
+  if (has('circles')) {
+    add(am, wake + 12, 'Cold, 2 minutes', 'Cold compress or a cold rinse under the eye. This treats the fluid and blood-flow component. If the circles are still there at 4pm they are pigment or shadow, not sleep, and the fix is different.', 'dark-circles', 'Skin');
+  }
+  if (has('puffy')) {
+    add(am, wake + 8, 'Drain it', 'Light strokes from the inner eye out toward the ear, then down the neck. It clears in 30 to 90 minutes standing up anyway. Prevention is last night: less salt and no alcohol late.', 'sleep-face', 'Skin');
+    add(pm, bed - 160, 'Keep salt and alcohol early', 'Both pull fluid into the loose tissue under the eye overnight. This is the single biggest lever on how your face looks at 8am.', 'hydration', 'Food');
+  }
+  if (has('snore')) {
+    add(night, bed + 2, 'Side, and check the nose', 'Side sleeping reduces obstruction. If you snore with witnessed pauses and wake unrefreshed after a full night, that is a sleep study, not a habit fix: untreated apnoea raises cardiovascular risk regardless of how you look.', 'sleep-problems', 'Sleep');
+  }
+  if (has('redness')) {
+    add(am, wake + 27, 'Gentle, and mineral SPF', 'Lukewarm water, no scrubs, no alcohol-heavy toners. Zinc oxide sunscreen. Heat, spice and alcohol are the common triggers. Persistent central-face redness with visible vessels is rosacea and it has real treatments.', 'skin-types', 'Skin');
+  }
+  if (has('dry')) {
+    add(pm, bed - 65, 'Barrier repair', 'Moisturiser with ceramides, cholesterol and fatty acids on slightly damp skin. Water loss through the skin is highest at night, which is why the night application does more than the same product in the morning. Pause the retinoid until it settles.', 'skin-routine', 'Skin');
+  }
+  if (has('tired')) {
+    add(am, wake + 16, 'Light first, caffeine after', 'Daylight before the first coffee. Caffeine blocks the adenosine signal rather than clearing it, so taken too early it masks a clock that has not started yet.', 'light', 'Sleep');
+  }
+
   const fromWake = t => ((t - wake) % 1440 + 1440) % 1440;
   for (const p of P) p.blocks.sort((a, b) => fromWake(a.time) - fromWake(b.time));
-  return { phases: P, bed, need };
+  return { phases: P, bed, need, session: S };
 }
 
 export const WEEKLY = [

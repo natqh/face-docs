@@ -256,3 +256,23 @@ ninja-keys::part(ninja-input){font-size:16px}
   .planner .phase time{font-size:12px}
   #docs .planner table.why th{width:38%}
 }
+
+/* ---------- planner: focus chips and the generate button ---------- */
+#docs .planner h2.sub{margin-top:18px}
+.planner .chips{display:flex;flex-wrap:wrap;gap:8px}
+.planner .chip{display:flex;flex-direction:column;gap:2px;text-align:left;cursor:pointer;
+  background:none;border:1px solid var(--line-2);border-radius:7px;padding:9px 13px;color:var(--soft);
+  transition:border-color .18s,background .18s,color .18s}
+.planner .chip:hover{border-color:#6a6c72;color:var(--text)}
+.planner .chip span{font-size:13.5px}
+.planner .chip i{font-style:normal;font-size:11.5px;color:var(--muted)}
+.planner .chip.on{border-color:var(--text);background:rgba(255,255,255,.09);color:var(--text)}
+.planner .chip.on i{color:var(--soft)}
+
+.planner .go{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:0 0 22px}
+.planner .gen{background:var(--text);color:#17181a;border:none;border-radius:7px;padding:11px 22px;
+  font-size:14.5px;font-weight:600;cursor:pointer;transition:opacity .18s,transform .12s var(--ease)}
+.planner .gen:hover{opacity:.88}
+.planner .gen:active{transform:scale(.985)}
+.planner .gen:disabled{background:#3a3b40;color:var(--muted);cursor:not-allowed;opacity:1}
+#docs .planner .go p{margin:0;font-size:12.5px;color:var(--muted)}
