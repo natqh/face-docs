@@ -14,6 +14,7 @@ import { METHOD_PAGES } from './docs-methods.js';
 import { DEEP_PAGES, RECAT } from './docs-deep.js';
 import { FORUM_PAGES_2, EYE_ROWS } from './docs-forum2.js';
 import { SAFE, SAFE_NOTE } from './docs-safe.js';
+import { FORUM_PAGES_3 } from './docs-forum3.js';
 export { SAFE_NOTE };
 
 export const CATS = [
@@ -273,8 +274,8 @@ const BASE_PAGES = [
 
 // all pages, in sidebar order, with any extra detail blocks attached
 const order = Object.fromEntries(CATS.map(([cat], i) => [cat, i]));
-export const PAGES = [...BASE_PAGES, ...EXTRA_PAGES, ...EXTRA_PAGES_2, ...METHOD_PAGES, ...FORUM_PAGES_2, ...DEEP_PAGES]
-  .map(p => (SAFE[p.id] ? { ...p, safe: SAFE[p.id] } : p))
+export const PAGES = [...BASE_PAGES, ...EXTRA_PAGES, ...EXTRA_PAGES_2, ...METHOD_PAGES, ...FORUM_PAGES_2, ...FORUM_PAGES_3, ...DEEP_PAGES]
+  .map(p => (p.safe || !SAFE[p.id] ? p : { ...p, safe: SAFE[p.id] }))
   .map(p => (p.id === 'forum-eyes' ? { ...p, rows: [...p.rows, ...EYE_ROWS] } : p))
   .map(p => (RECAT[p.id] ? { ...p, cat: RECAT[p.id] } : p))
   .map(p => (MORE[p.id] ? { ...p, more: [...(p.more || []), ...MORE[p.id]] } : p))

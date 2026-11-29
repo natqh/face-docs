@@ -40,7 +40,7 @@ export const FORUM_PAGES_2 = [
       ['Electric cleansing brush, monthly facials', 'Deeper clean, fewer blackheads', 'Professional extraction clears blackheads short term', 'Over-scrubbing irritates'],
       ['Spironolactone', 'Hormonal acne in women', 'Works for adult female acne', 'Prescription. Not for men: it is an anti-androgen']
     ],
-    points: ['Routine and strengths: [[skin-routine]], [[skin-strengths]]. What each ingredient is: [[in-skin]].'] },
+    points: ['Routine and strengths: [[skin-routine]], [[skin-strengths]]. What each ingredient is: [[in-skin]].', 'Creams for volume and local fat: [[forum-topical]]. Lightening and depigmentation: [[forum-skin-colour-2]].'] },
 
   { id: 'forum-skin-colour', title: 'Skin colour and glow', cat: 'methods',
     what: 'The forum\'s "golden skin" methods. Its own guide puts carotenoids first.',
@@ -77,7 +77,7 @@ export const FORUM_PAGES_2 = [
       ['Laser hair removal', 'Clean back, shoulders and neckline', 'Long-lasting reduction. Works best on dark hair and light skin', 'Burns, pigment change on darker skin'],
       ['Trimming body hair', 'Shows muscle definition', 'Cosmetic', 'Ingrown hairs if shaved']
     ],
-    points: ['Detail: [[hair]], [[how-hair]], [[in-hair]].'] },
+    points: ['Detail: [[hair]], [[how-hair]], [[in-hair]].', 'The androgen trade-off: [[forum-dht]]. Research compounds: [[forum-bone-drugs]].'] },
 
   { id: 'forum-lips', title: 'Lips and mouth', cat: 'methods',
     what: 'Methods from the forum\'s lipmaxing, mouth widening and nasolabial fold guides.',
@@ -133,7 +133,7 @@ export const FORUM_PAGES_2 = [
       ['Dandelion and other herbal diuretics', 'Mild debloat', 'Weak', 'Low'],
       ['Water fasting', 'Rapid leanness', 'Mostly water and muscle at first', 'Muscle loss, fainting']
     ],
-    points: ['The forum\'s "you\'re not bloated, you\'re recessed" thread argues that much of what people call bloat is bone structure. See [[forum-maxilla]].'] },
+    points: ['The forum\'s "you\'re not bloated, you\'re recessed" thread argues that much of what people call bloat is bone structure. See [[forum-maxilla]].', 'Stacks and compounds in full: [[forum-cutting]]. Creams for local fat: [[forum-topical]].'] },
 
   { id: 'forum-hormones', title: 'Testosterone and hormones', cat: 'methods',
     what: 'Methods from the forum\'s natural testosterone, androgenmax, pubertymaxxing and roidmaxxing guides.',
@@ -168,7 +168,7 @@ export const FORUM_PAGES_2 = [
       ['PT-141 (bremelanotide)', 'Libido', 'Licensed for low desire in women', 'Nausea, blood pressure'],
       ['Epitalon, MOTS-c', 'Longevity and metabolism', 'Little human data', 'Unknown']
     ],
-    points: ['The shared risk: online vials are not checked for purity, dose or sterility. See [[in-peptides]].'] },
+    points: ['The shared risk: online vials are not checked for purity, dose or sterility. See [[in-peptides]], [[forum-sourcing]].', 'Bone and growth compounds: [[forum-bone-drugs]]. Mind compounds: [[forum-nootropics]].'] },
 
   { id: 'forum-fraud', title: 'Fraudmaxxing and makeup', cat: 'methods',
     what: 'Ways to look better on the day without changing anything. From the forum\'s fraudmaxxing, makeup and fragrance guides.',
