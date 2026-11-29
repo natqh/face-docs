@@ -97,7 +97,11 @@ function Palette({ api }) {
   useEffect(() => {
     ref.current.data = PAGES.map(p => ({
       id: p.id, title: p.title, section: CAT_LABEL[p.cat],
-      keywords: [p.what, p.typical, p.forum].filter(Boolean).join(' '),
+      // index everything on the page, so a compound named only inside a table is still findable
+      keywords: [p.what, p.typical, p.forum, p.how, ...(p.rows || []).flat(), ...(p.works || []).flat(),
+        ...(p.safe || []).flat(), ...(p.points || []), ...(p.risks || []), ...(p.skip || []),
+        ...(p.looks || []), ...(p.more || []).flat()]
+        .filter(x => typeof x === 'string').join(' ').replace(/\[\[([\w-]+)(?:\|([^\]]*))?\]\]/g, '$2'),
       handler: () => { location.hash = href(p.id); }
     }));
     api.current = ref.current;
