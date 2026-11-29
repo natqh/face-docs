@@ -12,6 +12,7 @@ import { EXTRA_PAGES, MORE } from './docs-more.js';
 import { EXTRA_PAGES_2 } from './docs-extra.js';
 import { METHOD_PAGES } from './docs-methods.js';
 import { DEEP_PAGES, RECAT } from './docs-deep.js';
+import { DEPTH, XROWS } from './docs-depth.js';
 import { FORUM_PAGES_2, EYE_ROWS } from './docs-forum2.js';
 import { SAFE, SAFE_NOTE } from './docs-safe.js';
 import { FORUM_PAGES_3 } from './docs-forum3.js';
@@ -280,6 +281,8 @@ export const PAGES = [...BASE_PAGES, ...EXTRA_PAGES, ...EXTRA_PAGES_2, ...METHOD
   .map(p => (p.id === 'forum-eyes' ? { ...p, rows: [...p.rows, ...EYE_ROWS] } : p))
   .map(p => (RECAT[p.id] ? { ...p, cat: RECAT[p.id] } : p))
   .map(p => (MORE[p.id] ? { ...p, more: [...(p.more || []), ...MORE[p.id]] } : p))
+  .map(p => (XROWS[p.id] ? { ...p, rows: [...(p.rows || []), ...XROWS[p.id]] } : p))
+  .map(p => (DEPTH[p.id] ? { ...p, more: [...(p.more || []), ...DEPTH[p.id]] } : p))
   .sort((a, b) => order[a.cat] - order[b.cat]);
 export const PAGE = Object.fromEntries(PAGES.map(p => [p.id, p]));
 // which docs pages to offer from each part of the skull
