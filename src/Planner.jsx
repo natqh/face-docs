@@ -426,7 +426,8 @@ export default function Planner() {
             <p className="foot">
               A template built from the timing rules on the habit pages, not a prescription. Move any block to fit your life:
               consistency beats the exact minute. The calorie figure is an estimate from an equation, so the weekly weigh-in is what
-              actually tells you whether it is right. Under 18: do not run a deficit while you are still growing.
+              actually tells you whether it is right. Under 18 the BMI bands are an approximation of percentile charts
+              that move with age, so the direction holds but the exact cutoff may not; a doctor can place you properly.
               Nothing here involves drugs, and nothing replaces a doctor.
             </p>
           </>

@@ -21,7 +21,6 @@ export const ACTIVITY = {
 export const GOALS = {
   gain: { label: 'Gain weight', page: 'muscle' },
   lean: { label: 'Build muscle slowly', page: 'muscle' },
-  maintain: { label: 'Hold while you grow', page: 'calories' },
   cut: { label: 'Lose fat first', page: 'get-lean' }
 };
 
@@ -38,41 +37,32 @@ export function decideGoal({ kg, cm, age = 25 }) {
   const bmi = Math.round(kg / ((cm / 100) ** 2) * 10) / 10;
   // Under 18 the adult cutoffs do not apply: the bands are percentiles for age and
   // sex, and a deficit during growth costs height and bone. Never cut a teenager.
-  if (age < 18) {
-    // Teen bands are percentiles for age and sex, not these numbers, so this only
-    // chooses between a small surplus and holding. It never runs a deficit: a
-    // deficit during growth costs height and bone you do not get back. Carrying a
-    // lot of weight, the standard approach is to hold it and grow into it, which
-    // is a conversation for a doctor rather than a target from a calculator.
-    const heavy = bmi >= 25;
-    return {
-      bmi, goal: heavy ? 'maintain' : 'lean', band: 'Still growing',
-      why: heavy
-        ? 'Under 18 the adult BMI bands do not apply, so this will not put you in a deficit however the number reads. You get maintenance instead: you keep training, you keep the protein high, and you grow into the weight rather than cutting during the years you are still gaining height. If the weight concerns you, take it to a doctor, who can use the percentile charts this cannot.'
-        : 'Under 18 the adult BMI bands do not apply, so nothing here reads your weight as a problem to fix. You get a small surplus, because a deficit while you are still growing costs height and bone that you do not get back. If your weight genuinely worries you, that conversation happens with a doctor, not with a calculator.'
-    };
-  }
+  // Under 18 the bands are an approximation: the clinical version is a percentile
+  // for your exact age and sex, and it moves year to year. The direction it gives
+  // is the same one, so the plan follows the scale at any age and says what the
+  // approximation costs instead of refusing to answer.
+  const teen = age < 18 ? ' Under 18 these cutoffs are an approximation of the percentile charts, which move with age, so a doctor can tell you where you actually sit. The direction rarely differs; the exact number can.' : '';
   if (bmi < 18.5) {
     return {
       bmi, goal: 'gain', band: 'Underweight',
-      why: 'Below 18.5 you are under the healthy range, and a deficit is the wrong direction whatever you look like in the mirror. You get a surplus of about 15%, which is faster than a lean gain because there is real ground to cover. Being underweight shows in the face as hollow temples, flat cheeks and dark circles, and none of that improves by eating less.'
+      why: 'Below 18.5 you are under the healthy range, and a deficit is the wrong direction whatever you look like in the mirror. You get a surplus of about 15%, which is faster than a lean gain because there is real ground to cover. Being underweight shows in the face as hollow temples, flat cheeks and dark circles, and none of that improves by eating less.' + teen
     };
   }
   if (bmi < 25) {
     return {
       bmi, goal: 'lean', band: 'Healthy weight',
-      why: 'You are inside the healthy range, so there is nothing to lose first. You get a small surplus of about 8%, slow enough that most of what goes on is muscle. If you are at the top of this range and carrying more fat than you want, the slow surplus still works: you will see the jaw and the abs before the scale gives you much.'
+      why: 'You are inside the healthy range, so there is nothing to lose first. You get a small surplus of about 8%, slow enough that most of what goes on is muscle. If you are at the top of this range and carrying more fat than you want, the slow surplus still works: you will see the jaw and the abs before the scale gives you much.' + teen
     };
   }
   if (bmi < 30) {
     return {
       bmi, goal: 'cut', band: 'Overweight',
-      why: 'Above 25, fat comes off before anything else: it is the single biggest change to most faces, and it is the one that makes everything else visible. You still train for the frame throughout, and the protein target is set high to keep the muscle you have. BMI counts muscle as weight, so if you are visibly lean and train hard, read this as a hold rather than a cut.'
+      why: 'Above 25, fat comes off before anything else: it is the single biggest change to most faces, and it is the one that makes everything else visible. You still train for the frame throughout, and the protein target is set high to keep the muscle you have. BMI counts muscle as weight, so if you are visibly lean and train hard, read this as a hold rather than a cut.' + teen
     };
   }
   return {
     bmi, goal: 'cut', band: 'Obese',
-    why: 'Above 30, losing fat is the priority and the health reasons outweigh the appearance ones. The target here is a steady deficit, not a crash: faster loss costs muscle and the face ages for it. Worth a doctor rather than a calculator, especially before any large change, and they can check the things a BMI figure cannot.'
+    why: 'Above 30, losing fat is the priority and the health reasons outweigh the appearance ones. The target here is a steady deficit, not a crash: faster loss costs muscle and the face ages for it. Worth a doctor rather than a calculator, especially before any large change, and they can check the things a BMI figure cannot.' + teen
   };
 }
 
