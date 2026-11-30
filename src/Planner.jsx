@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { SPLITS, DAY_NAMES, ACTIVITY, GOALS, FOCUS, CONCERNS, EQUIP, TIMES, WEEKLY, buildDay, nutrition, parseTime, fmt } from './planner.js';
+import { ALARMS } from './planner-steps.js';
+import { buildICS, download } from './ics.js';
 import { PAGE } from './docs.js';
 import Select from './Select.jsx';
 
@@ -8,15 +10,16 @@ const DEFAULTS = {
   wake: '7:00 am', hours: '8', age: '25', sex: 'male', units: 'metric',
   cm: '178', kg: '78', ft: '5', inch: '10', lb: '172',
   activity: 'moderate', goal: 'cut', split: 'ul-4', trainWhen: 'evening', h24: false, day: 0,
-  focus: ['lean', 'skin', 'sleep'], concerns: [], equip: 'gym', mins: '60'
+  focus: ['lean', 'skin', 'sleep'], concerns: [], equip: 'gym', mins: '60',
+  busy: [{ what: 'School', from: '8:30 am', to: '3:30 pm', days: [0, 1, 2, 3, 4] }]
 };
 const load = () => { try { return { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return DEFAULTS; } };
 const opts = obj => Object.entries(obj).map(([k, v]) => [k, v.label]);
-// The day tab is live; everything else needs a regenerate.
+// The day tab and the open/closed state are live; everything else needs a regenerate.
 const sig = s => JSON.stringify({ ...s, day: 0 });
 
-function Field({ label, children }) {
-  return <label className="fld"><span>{label}</span>{children}</label>;
+function Field({ label, children, hint }) {
+  return <label className="fld"><span>{label}</span>{children}{hint && <em>{hint}</em>}</label>;
 }
 
 /** Multi-select pills. Nothing is required: an empty set just means a plain day. */
@@ -37,9 +40,69 @@ function Chips({ options, value, onChange, label }) {
   );
 }
 
+/** One block of hours you are not free: a label, a range, and the days it applies to. */
+function BusyRow({ row, onChange, onRemove }) {
+  const t = (k, v) => onChange({ ...row, [k]: v });
+  const bad = parseTime(row.from) == null || parseTime(row.to) == null;
+  return (
+    <div className="busy-row">
+      <input className="what" type="text" value={row.what} onChange={e => t('what', e.target.value)}
+        placeholder="School" aria-label="What it is" />
+      <span className="pair">
+        <input className={parseTime(row.from) == null ? 'bad' : ''} type="text" value={row.from}
+          onChange={e => t('from', e.target.value)} placeholder="8:30 am" aria-label="From" />
+        <i>to</i>
+        <input className={parseTime(row.to) == null ? 'bad' : ''} type="text" value={row.to}
+          onChange={e => t('to', e.target.value)} placeholder="3:30 pm" aria-label="To" />
+      </span>
+      <div className="days" role="group" aria-label="Which days">
+        {DAY_NAMES.map((d, i) => {
+          const on = row.days.includes(i);
+          return (
+            <button key={d} type="button" className={on ? 'on' : ''} aria-pressed={on} title={d}
+              onClick={() => t('days', on ? row.days.filter(x => x !== i) : [...row.days, i].sort())}>
+              {d.slice(0, 2)}
+            </button>
+          );
+        })}
+      </div>
+      <button type="button" className="rm" onClick={onRemove} aria-label="Remove this block">Remove</button>
+      {bad && <p className="bad-note">Needs a time like 8:30 am or 14:00.</p>}
+    </div>
+  );
+}
+
+/** One line of the day. Collapsed by default, so the timeline can be read at a glance. */
+function Block({ bl, open, onToggle }) {
+  const body = bl.detail || bl.steps;
+  return (
+    <li className={(bl.busy ? 'is-busy ' : '') + (open ? 'open' : '')}>
+      <time>{bl.t}</time>
+      <div>
+        <button type="button" className="bl-head" aria-expanded={open} onClick={onToggle} disabled={!body}>
+          <b>{bl.title}</b>
+          <span className={'tag t-' + bl.tag.toLowerCase()}>{bl.tag}</span>
+          {bl.moved && <em className="mv">moved</em>}
+          {bl.late && <em className="mv late">after bedtime</em>}
+          {body && <i className="caret" aria-hidden="true" />}
+        </button>
+        {open && body && (
+          <div className="bl-body">
+            {bl.detail && <p>{bl.detail}</p>}
+            {bl.steps && <ol className="steps">{bl.steps.map((st, i) => <li key={i}>{st}</li>)}</ol>}
+            {PAGE[bl.page] && <a href={'#/docs/' + bl.page}>{PAGE[bl.page].title}</a>}
+          </div>
+        )}
+      </div>
+    </li>
+  );
+}
+
 export default function Planner() {
   const [s, setS] = useState(load);
   const [built, setBuilt] = useState(null);
+  const [open, setOpen] = useState({});
+  const [allOpen, setAllOpen] = useState(false);
   const out = useRef(null);
   const set = (k, v) => setS(p => ({ ...p, [k]: v }));
   const onInput = k => e => set(k, e.target.value);
@@ -60,21 +123,62 @@ export default function Planner() {
   const train = b ? week[day] : 'Rest';
   const training = train !== 'Rest';
 
+  // Which blocked-out hours apply to a given weekday.
+  const busyFor = (cfg, d) => (cfg || [])
+    .filter(w => w.days.includes(d))
+    .map(w => [parseTime(w.from), parseTime(w.to), w.what && w.what.trim()])
+    .filter(w => w[0] != null && w[1] != null);
+  const busyDays = useMemo(() => {
+    const m = {};
+    for (let d = 0; d < 7; d++) m[d] = busyFor(s.busy, d).length;
+    return m;
+  }, [JSON.stringify(s.busy)]);
+
   const n = useMemo(() => (b ? nutrition({ sex: b.sex, age, kg, cm, activity: b.activity, goal: b.goal, training }) : null),
     [b && sig(b), training]);
-  const plan = useMemo(() => (b && n && wake != null ? buildDay({
-    wake, train, age, hours, trainWhen: b.trainWhen, h24: b.h24, n,
-    focus: b.focus, concerns: b.concerns, equip: b.equip, mins: parseInt(b.mins, 10) || 60
-  }) : null), [b && sig(b), train, n, wake]);
+  const dayPlan = (d, cfg) => buildDay({
+    wake, train: week[d], age, hours, trainWhen: cfg.trainWhen, h24: cfg.h24, n,
+    focus: cfg.focus, concerns: cfg.concerns, equip: cfg.equip, mins: parseInt(cfg.mins, 10) || 60,
+    busy: busyFor(cfg.busy, d)
+  });
+  const plan = useMemo(() => (b && n && wake != null ? dayPlan(day, b) : null), [b && sig(b), train, n, wake, day]);
 
   const generate = () => {
     setBuilt(s);
+    setOpen({});
     requestAnimationFrame(() => out.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   };
   const ready = parseTime(s.wake) != null && (s.units === 'metric' ? (+s.cm > 0 && +s.kg > 0) : (+s.ft > 0 && +s.lb > 0));
 
+  const toggleAll = () => {
+    const next = !allOpen;
+    setAllOpen(next);
+    if (!next) { setOpen({}); return; }
+    const o = {};
+    for (const ph of plan.phases) for (const bl of ph.blocks) o[ph.name + bl.title + bl.time] = true;
+    setOpen(o);
+  };
+
+  // Exports every day of the week, not just the one on screen, with the alarm-worthy
+  // blocks only. The phone's calendar fires the alerts; a web page cannot.
+  const exportWeek = () => {
+    const days = [];
+    for (let d = 0; d < 7; d++) {
+      const p = dayPlan(d, b);
+      const events = [];
+      for (const ph of p.phases) for (const bl of ph.blocks) {
+        if (!ALARMS.has(bl.title)) continue;
+        const detail = [bl.detail, ...(bl.steps || []).map((x, i) => `${i + 1}. ${x}`)].filter(Boolean).join('\n');
+        events.push({ title: bl.title, mins: bl.time, detail, page: bl.page, dur: bl.title === 'Warm up' ? p.session.mins : 15 });
+      }
+      days.push({ day: d, name: DAY_NAMES[d], events });
+    }
+    download(buildICS(days, { name: 'Daily plan' }), 'daily-plan.ics');
+  };
+
   const kcalToday = n && (training ? n.target : Math.round((n.target - 100) / 10) * 10);
   const lb = x => Math.round(x / 0.45359237 * 10) / 10;
+  const count = plan && plan.phases.reduce((a, p) => a + p.blocks.length, 0);
 
   return (
     <div className="planner">
@@ -107,6 +211,26 @@ export default function Planner() {
         </div>
       </section>
 
+      {/* ---- hours you are not free ---- */}
+      <section className="card">
+        <h2>Hours you are not free</h2>
+        <p className="lead">School, work, a commute, a lecture. Anything that falls inside these hours gets moved to
+          after them, and a training session moves as a whole rather than being split up. Leave it empty if your day is open.</p>
+        {(s.busy || []).map((row, i) => (
+          <BusyRow key={i} row={row}
+            onChange={v => set('busy', s.busy.map((r, j) => (j === i ? v : r)))}
+            onRemove={() => set('busy', s.busy.filter((r, j) => j !== i))} />
+        ))}
+        <div className="busy-add">
+          <button type="button" onClick={() => set('busy', [...(s.busy || []), { what: '', from: '', to: '', days: [] }])}>
+            Add another block
+          </button>
+          {!!(s.busy || []).length && (
+            <button type="button" onClick={() => set('busy', [])}>Clear all</button>
+          )}
+        </div>
+      </section>
+
       {/* ---- training setup ---- */}
       <section className="card">
         <h2>Training</h2>
@@ -114,7 +238,9 @@ export default function Planner() {
           <Field label="Split"><Select wide label="Split" value={s.split} onChange={v => set('split', v)} options={opts(SPLITS)} /></Field>
           <Field label="What you have"><Select wide label="Equipment" value={s.equip} onChange={v => set('equip', v)} options={opts(EQUIP)} /></Field>
           <Field label="Time per session"><Select label="Time" value={String(s.mins)} onChange={v => set('mins', v)} options={opts(TIMES)} /></Field>
-          <Field label="Train when"><Select label="Train when" value={s.trainWhen} onChange={v => set('trainWhen', v)} options={[['morning', 'Morning'], ['evening', 'Afternoon or evening']]} /></Field>
+          <Field label="Train when" hint="Moved if it lands in your busy hours">
+            <Select label="Train when" value={s.trainWhen} onChange={v => set('trainWhen', v)} options={[['morning', 'Morning'], ['evening', 'Afternoon or evening']]} />
+          </Field>
         </div>
       </section>
 
@@ -166,12 +292,31 @@ export default function Planner() {
               {DAY_NAMES.map((d, i) => (
                 <button key={d} type="button" role="tab" aria-selected={i === day}
                   className={week[i] === 'Rest' ? 'rest' : ''} onClick={() => set('day', i)}>
-                  <span>{d.slice(0, 3)}</span><b>{b.equip === 'gym' || week[i] === 'Rest' ? week[i] : 'Home'}</b>
+                  <span>{d.slice(0, 3)}</span>
+                  <b>{b.equip === 'gym' || week[i] === 'Rest' ? week[i] : 'Home'}</b>
+                  {!!busyDays[i] && <u title="You have blocked-out hours on this day" />}
                 </button>
               ))}
             </div>
 
+            {/* ---- clashes you have to decide about ---- */}
+            {!!plan.clashes.length && (
+              <div className="clash">
+                <b>Your sleep runs into {plan.clashes[0].label}.</b>
+                <p>{plan.clashes.map(c => c.title).join(', ')} {plan.clashes.length > 1 ? 'fall' : 'falls'} inside hours
+                  you said you are not free. Nothing has been moved, because shuffling sleep is not the answer: either the
+                  wake time or those hours has to change. A shorter night is the one trade that undoes most of the rest of
+                  this page. <a href="#/docs/sleep-timing">Sleep timing</a></p>
+              </div>
+            )}
+
             {/* ---- the day ---- */}
+            <div className="day-bar">
+              <span>{count} blocks</span>
+              <button type="button" onClick={toggleAll}>{allOpen ? 'Hide all details' : 'Show all details'}</button>
+              <button type="button" onClick={exportWeek}>Send the week to my phone</button>
+            </div>
+
             {plan.phases.map(ph => (
               <section className="phase" key={ph.name}>
                 <div className="phase-head">
@@ -179,20 +324,31 @@ export default function Planner() {
                   <p>{ph.note}</p>
                 </div>
                 <ol>
-                  {ph.blocks.map(bl => (
-                    <li key={bl.title + bl.time}>
-                      <time>{bl.t}</time>
-                      <div>
-                        <b>{bl.title}</b>
-                        <span className={'tag t-' + bl.tag.toLowerCase()}>{bl.tag}</span>
-                        <p>{bl.detail}</p>
-                        {PAGE[bl.page] && <a href={'#/docs/' + bl.page}>{PAGE[bl.page].title}</a>}
-                      </div>
-                    </li>
-                  ))}
+                  {ph.blocks.map(bl => {
+                    const id = ph.name + bl.title + bl.time;
+                    return <Block key={id} bl={bl} open={!!open[id]}
+                      onToggle={() => setOpen(o => ({ ...o, [id]: !o[id] }))} />;
+                  })}
                 </ol>
               </section>
             ))}
+
+            {/* ---- alarms ---- */}
+            <section className="card">
+              <h2>Getting this onto your phone</h2>
+              <p className="lead">A web page cannot set an alarm. Browsers have no way to fire a notification at a time
+                when the page is closed, and on iOS a saved web app gets nothing of the kind at all. Your phone's own
+                calendar can, so the button above writes the week as a calendar file and the phone does the waking up.</p>
+              <table className="why">
+                <tbody>
+                  <tr><th scope="row">What you get</th><td>{ALARMS.size} alarm-worthy blocks a day, each a repeating weekly entry with an alert 5 minutes before and the full instructions in the notes. The rest of the day stays on this page, because 40 daily alarms is the fastest way to start ignoring all of them.</td></tr>
+                  <tr><th scope="row">iPhone</th><td>Tap the file, then Add All to a calendar. Make a calendar called Plan first if you want to hide them all in one tap later.</td></tr>
+                  <tr><th scope="row">Android</th><td>Open the file with Google Calendar, or import it from calendar.google.com on a computer and let the phone sync.</td></tr>
+                  <tr><th scope="row">Times</th><td>Written without a timezone, so they stay at the same clock time wherever you are. Change a time here and export again: the old entries are separate and you delete them yourself.</td></tr>
+                  <tr><th scope="row">A real app</th><td>Proper repeating alarms, streaks and a widget need a native app, which this is not. The calendar route gets you the same alerts without one.</td></tr>
+                </tbody>
+              </table>
+            </section>
 
             {/* ---- not on a clock ---- */}
             <section className="card">

@@ -1,6 +1,8 @@
 // Builds a day plan, calorie target and macros from your numbers.
 // Every rule here comes from a docs page and each block names it, so nothing is invented at the UI layer.
 
+import { STEPS, formFor } from './planner-steps.js';
+
 export const SPLITS = {
   'full-3': { label: '3 days, full body', days: ['Full body', 'Rest', 'Full body', 'Rest', 'Full body', 'Rest', 'Rest'] },
   'ul-4': { label: '4 days, upper and lower', days: ['Upper', 'Lower', 'Rest', 'Upper', 'Lower', 'Rest', 'Rest'] },
@@ -156,7 +158,7 @@ export function nutrition({ sex = 'male', age = 25, kg, cm, activity = 'moderate
 
 /** Build one day as phases of blocks. */
 export function buildDay({ wake, train = 'Rest', age = 25, hours, trainWhen = 'evening', h24 = false, n = null,
-  focus = [], concerns = [], equip = 'gym', mins = 60 }) {
+  focus = [], concerns = [], equip = 'gym', mins = 60, busy = [] }) {
   const need = hours || sleepNeed(age);
   const bed = wake - need * 60;
   const isRest = train === 'Rest';
@@ -170,12 +172,15 @@ export function buildDay({ wake, train = 'Rest', age = 25, hours, trainWhen = 'e
     : { ...S0, mins: Math.min(S0.mins, mins), work: S0.work.slice(0, fit) };
   const P = [];
   const phase = (name, note) => { P.push({ name, note, blocks: [] }); return P[P.length - 1]; };
-  const add = (p, time, title, detail, page, tag) => p.blocks.push({ time, t: fmt(time, h24), title, detail, page, tag });
+  const add = (p, time, title, detail, page, tag, opt) => p.blocks.push({
+    time, t: fmt(time, h24), title, detail, page, tag,
+    steps: STEPS[title] || null, ...opt
+  });
   const mealP = n ? `about ${n.perMeal} g protein` : 'protein';
 
   /* ---- morning ---- */
   const am = phase('Morning', 'Light and food set the clock for tonight.');
-  add(am, wake, 'Wake up', 'Same time every day, within 30 minutes, weekends included. No snooze: dozing leaves you groggier, and the body clock anchors to wake time, not bedtime.', 'sleep-morning', 'Sleep');
+  add(am, wake, 'Wake up', 'Same time every day, within 30 minutes, weekends included. No snooze: dozing leaves you groggier, and the body clock anchors to wake time, not bedtime.', 'sleep-morning', 'Sleep', { fixed: true });
   add(am, wake + 10, 'Water', n ? `About ${n.waterL} L of fluid across the day. Pale yellow urine is the check.` : 'Drink to thirst across the day.', 'hydration', 'Food');
   add(am, wake + 15, 'Daylight outside', '10 minutes in sun, 20 to 30 if overcast. Works through cloud, not through a window. This is the single thing that makes you sleepy on time tonight.', 'sleep-morning', 'Sleep');
   add(am, wake + 25, 'Morning skin', 'Rinse or gentle cleanser for 30 seconds. Optional vitamin C serum on dry skin. Moisturiser. Then SPF 30+, a quarter teaspoon for face and neck, 15 minutes before going out.', 'skin-routine', 'Skin');
@@ -186,10 +191,12 @@ export function buildDay({ wake, train = 'Rest', age = 25, hours, trainWhen = 'e
   const trainTime = trainWhen === 'morning' ? wake + 100 : bed - 300;
   if (!isRest) {
     const tp = phase('Training', `${train}, about ${S.mins} minutes. Stop 0 to 3 reps short of failure, 2 to 3 minutes rest on the big lifts.`);
-    add(tp, trainTime - 25, 'Pre-training food', 'Carbohydrate 1 to 3 hours before helps performance. Caffeine 3 to 6 mg per kg, 30 to 60 minutes before, if it is early enough in the day.', 'meal-timing', 'Food');
-    add(tp, trainTime, 'Warm up', '5 minutes easy movement, then 2 to 3 ramp-up sets on the first exercise. Technique before load.', 'training-basics', 'Train');
-    S.work.forEach(([name, sets, why], i) => add(tp, trainTime + 8 + i * 8, sets ? `${name}  ${sets}` : name, why, S.page, 'Train'));
-    add(tp, trainTime + S.mins, 'Post-training meal', `${mealP} plus carbohydrate. There is no 30-minute window: within a couple of hours either side is enough.`, 'meal-timing', 'Food');
+    const G = { grp: 'train' };
+    add(tp, trainTime - 25, 'Pre-training food', 'Carbohydrate 1 to 3 hours before helps performance. Caffeine 3 to 6 mg per kg, 30 to 60 minutes before, if it is early enough in the day.', 'meal-timing', 'Food', G);
+    add(tp, trainTime, 'Warm up', '5 minutes easy movement, then 2 to 3 ramp-up sets on the first exercise. Technique before load.', 'training-basics', 'Train', G);
+    S.work.forEach(([name, sets, why], i) => add(tp, trainTime + 8 + i * 8, sets ? `${name}  ${sets}` : name, why, S.page, 'Train',
+      { ...G, steps: formFor(name) }));
+    add(tp, trainTime + S.mins, 'Post-training meal', `${mealP} plus carbohydrate. There is no 30-minute window: within a couple of hours either side is enough.`, 'meal-timing', 'Food', G);
   } else {
     const tp = phase('Rest day', 'Growth happens between sessions.');
     add(tp, trainTime, 'No lifting', 'Each muscle gets about 48 hours before it is trained again. Signs of doing too much: strength falling for two weeks, poor sleep, sore joints, no appetite.', 'recovery', 'Train');
@@ -215,9 +222,10 @@ export function buildDay({ wake, train = 'Rest', age = 25, hours, trainWhen = 'e
 
   /* ---- night ---- */
   const night = phase('Night', `${need} hours. Most of the day's growth hormone is released in deep sleep, early in the night.`);
-  add(night, bed, 'Lights out', 'Room 16 to 19 °C, humidity 40 to 60%, dark enough that you cannot see your hand, under about 30 dB. Phone out of reach and face down.', 'sleep-room', 'Sleep');
-  add(night, bed + 5, 'Position', 'Back sleeping puts no pressure on the face; side and stomach sleeping press it into the pillow and add sleep lines over years. Waking sweating means the room or bedding is too warm.', 'sleep-face', 'Sleep');
-  add(night, wake - 30, 'If you wake in the night', 'Once or twice is normal. Awake more than about 20 minutes: get up, keep the lights low, come back when sleepy.', 'sleep-problems', 'Sleep');
+  const F = { fixed: true };
+  add(night, bed, 'Lights out', 'Room 16 to 19 °C, humidity 40 to 60%, dark enough that you cannot see your hand, under about 30 dB. Phone out of reach and face down.', 'sleep-room', 'Sleep', F);
+  add(night, bed + 5, 'Position', 'Back sleeping puts no pressure on the face; side and stomach sleeping press it into the pillow and add sleep lines over years. Waking sweating means the room or bedding is too warm.', 'sleep-face', 'Sleep', F);
+  add(night, wake - 30, 'If you wake in the night', 'Once or twice is normal. Awake more than about 20 minutes: get up, keep the lights low, come back when sleepy.', 'sleep-problems', 'Sleep', F);
 
   /* ---- what you picked adds to the day ---- */
 
@@ -269,7 +277,7 @@ export function buildDay({ wake, train = 'Rest', age = 25, hours, trainWhen = 'e
     add(pm, bed - 160, 'Keep salt and alcohol early', 'Both pull fluid into the loose tissue under the eye overnight. This is the single biggest lever on how your face looks at 8am.', 'hydration', 'Food');
   }
   if (has('snore')) {
-    add(night, bed + 2, 'Side, and check the nose', 'Side sleeping reduces obstruction. If you snore with witnessed pauses and wake unrefreshed after a full night, that is a sleep study, not a habit fix: untreated apnoea raises cardiovascular risk regardless of how you look.', 'sleep-problems', 'Sleep');
+    add(night, bed + 2, 'Side, and check the nose', 'Side sleeping reduces obstruction. If you snore with witnessed pauses and wake unrefreshed after a full night, that is a sleep study, not a habit fix: untreated apnoea raises cardiovascular risk regardless of how you look.', 'sleep-problems', 'Sleep', { fixed: true });
   }
   if (has('redness')) {
     add(am, wake + 27, 'Gentle, and mineral SPF', 'Lukewarm water, no scrubs, no alcohol-heavy toners. Zinc oxide sunscreen. Heat, spice and alcohol are the common triggers. Persistent central-face redness with visible vessels is rosacea and it has real treatments.', 'skin-types', 'Skin');
@@ -281,9 +289,83 @@ export function buildDay({ wake, train = 'Rest', age = 25, hours, trainWhen = 'e
     add(am, wake + 16, 'Light first, caffeine after', 'Daylight before the first coffee. Caffeine blocks the adenosine signal rather than clearing it, so taken too early it masks a clock that has not started yet.', 'light', 'Sleep');
   }
 
+  /* ---- hours you are not free ---- */
+  const wins = busyWindows(busy, wake);
+  const clashes = shiftAroundBusy(P, wins, wake, bed, h24);
+  if (wins.length) {
+    for (const [a, z, label] of wins) {
+      add(mid, wake + a, label || 'Not free', `Blocked out from ${fmt(wake + a, h24)} to ${fmt(wake + z, h24)}. Anything that fell in here has been moved to after it, except sleep, which is a clash to solve rather than a block to shuffle.`, null, 'Busy', { fixed: true, busy: true });
+    }
+  }
+
   const fromWake = t => ((t - wake) % 1440 + 1440) % 1440;
   for (const p of P) p.blocks.sort((a, b) => fromWake(a.time) - fromWake(b.time));
-  return { phases: P, bed, need, session: S };
+  return { phases: P, bed, need, session: S, busy: wins, clashes };
+}
+
+/**
+ * Turns wall-clock busy ranges into minutes-after-wake ranges, splitting any
+ * range that runs back past the wake time so later maths never has to wrap.
+ */
+export function busyWindows(busy, wake) {
+  const out = [];
+  for (const w of busy || []) {
+    const [from, to, label] = w;
+    if (from == null || to == null) continue;
+    const len = ((to - from) % 1440 + 1440) % 1440;
+    if (!len) continue;
+    const a = ((from - wake) % 1440 + 1440) % 1440;
+    if (a + len <= 1440) out.push([a, a + len, label]);
+    else { out.push([a, 1440, label]); out.push([0, a + len - 1440, label]); }
+  }
+  return out.sort((p, q) => p[0] - q[0]);
+}
+
+/**
+ * Moves blocks out of the busy windows. A whole training session moves together,
+ * because splitting a session across a school day is not a plan. Sleep does not
+ * move at all: if it overlaps, that is reported back as a clash for you to decide.
+ */
+function shiftAroundBusy(P, wins, wake, bed, h24) {
+  const clashes = [];
+  if (!wins.length) return clashes;
+  const all = [];
+  for (const p of P) for (const b of p.blocks) { b.x = ((b.time - wake) % 1440 + 1440) % 1440; all.push(b); }
+
+  for (const [a, z, label] of wins) {
+    const hit = all.filter(b => b.x >= a && b.x < z).sort((p, q) => p.x - q.x);
+    if (!hit.length) continue;
+    let k = 0;
+    const deltas = {};
+    for (const b of hit) {
+      if (b.fixed) {
+        if (!clashes.some(c => c.title === b.title)) clashes.push({ title: b.title, at: b.t, label: label || 'those hours' });
+        continue;
+      }
+      // A group moves as one, measured from its earliest block, so the whole
+      // session clears the window rather than leaving the pre-training meal inside it.
+      if (b.grp) {
+        if (deltas[b.grp] == null) {
+          const first = Math.min(...all.filter(q => q.grp === b.grp).map(q => q.x));
+          deltas[b.grp] = z + k++ * 4 - first;
+        }
+        continue;
+      }
+      b.x = z + k++ * 4;
+      b.moved = true;
+    }
+    for (const g of Object.keys(deltas)) {
+      for (const b of all) if (b.grp === g) { b.x += deltas[g]; b.moved = true; }
+    }
+  }
+
+  const bedX = ((bed - wake) % 1440 + 1440) % 1440;
+  for (const b of all) {
+    if (b.moved && b.x > bedX) b.late = true;
+    b.time = wake + b.x;
+    b.t = fmt(b.time, h24);
+  }
+  return clashes;
 }
 
 export const WEEKLY = [

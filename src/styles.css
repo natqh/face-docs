@@ -276,3 +276,66 @@ ninja-keys::part(ninja-input){font-size:16px}
 .planner .gen:active{transform:scale(.985)}
 .planner .gen:disabled{background:#3a3b40;color:var(--muted);cursor:not-allowed;opacity:1}
 #docs .planner .go p{margin:0;font-size:12.5px;color:var(--muted)}
+
+/* ---------- planner: busy hours, collapsible blocks, step lists ---------- */
+#docs .planner .lead{margin:-4px 0 14px;font-size:13px;color:var(--muted);max-width:76ch}
+.planner .fld em{font-style:normal;font-size:11px;color:var(--muted);opacity:.8}
+
+.planner .busy-row{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)}
+.planner .busy-row:first-of-type{border-top:none;padding-top:0}
+.planner .busy-row input.what{width:118px}
+.planner .busy-row .pair input{width:86px;text-align:center}
+.planner .busy-row input.bad{border-color:#8a5a5a}
+.planner .busy-row .days{display:flex;gap:4px}
+.planner .busy-row .days button{background:none;border:1px solid var(--line-2);border-radius:5px;width:32px;padding:6px 0;
+  font-size:11.5px;color:var(--muted);cursor:pointer;transition:border-color .16s,background .16s,color .16s}
+.planner .busy-row .days button:hover{border-color:#6a6c72;color:var(--text)}
+.planner .busy-row .days button.on{border-color:var(--text);background:rgba(255,255,255,.09);color:var(--text)}
+.planner .busy-row .rm{background:none;border:none;font-size:12px;color:var(--muted);cursor:pointer;
+  text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:3px;padding:0}
+.planner .busy-row .rm:hover{color:var(--text)}
+#docs .planner .bad-note{flex-basis:100%;margin:0;font-size:12px;color:#c08a8a}
+.planner .busy-add{display:flex;gap:14px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.planner .busy-add button{background:none;border:1px solid var(--line-2);border-radius:6px;padding:7px 13px;
+  font-size:12.5px;color:var(--soft);cursor:pointer;transition:border-color .16s,color .16s}
+.planner .busy-add button:hover{border-color:#6a6c72;color:var(--text)}
+
+.planner .week u{display:block;width:4px;height:4px;border-radius:50%;background:var(--muted);margin:4px auto 0}
+
+.planner .clash{border:1px solid #6d5252;border-radius:9px;padding:14px 18px;margin:0 0 22px;background:rgba(140,90,90,.07)}
+.planner .clash b{font-size:14px;display:block;margin-bottom:4px}
+#docs .planner .clash p{margin:0;font-size:13px;line-height:1.55;color:var(--soft);max-width:72ch}
+
+.planner .day-bar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:0 0 18px;
+  padding-bottom:12px;border-bottom:1px solid var(--line)}
+.planner .day-bar span{font-size:12px;color:var(--muted)}
+.planner .day-bar button{background:none;border:1px solid var(--line-2);border-radius:6px;padding:7px 13px;
+  font-size:12.5px;color:var(--soft);cursor:pointer;transition:border-color .16s,color .16s}
+.planner .day-bar button:hover{border-color:#6a6c72;color:var(--text)}
+
+.planner .phase li{padding:1px 0}
+.planner .bl-head{display:flex;align-items:baseline;gap:8px;width:100%;text-align:left;background:none;
+  border:none;padding:7px 0;cursor:pointer;color:inherit;border-radius:5px}
+.planner .bl-head:disabled{cursor:default}
+.planner .bl-head:hover:not(:disabled) b{color:#fff}
+.planner .bl-head .caret{margin-left:auto;width:7px;height:7px;border-right:1.5px solid var(--muted);
+  border-bottom:1.5px solid var(--muted);transform:rotate(45deg) translateY(-2px);flex:none;
+  transition:transform .18s var(--ease)}
+.planner li.open .bl-head .caret{transform:rotate(225deg) translateY(-2px)}
+.planner .bl-head .mv{font-style:normal;font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;
+  color:var(--muted);border:1px dashed var(--line-2);border-radius:3px;padding:1px 5px;vertical-align:2px}
+.planner .bl-head .mv.late{color:#c08a8a;border-color:#6d5252}
+.planner .bl-body{padding:0 0 12px}
+.planner li.is-busy .bl-head b{color:var(--muted)}
+.planner li.is-busy{border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:6px 0}
+
+#docs .planner ol.steps{list-style:none;counter-reset:st;margin:9px 0 0;padding:0;max-width:72ch}
+#docs .planner ol.steps li{counter-increment:st;display:grid;grid-template-columns:20px 1fr;gap:9px;
+  padding:3px 0;font-size:13.5px;line-height:1.55;color:var(--soft)}
+#docs .planner ol.steps li::before{content:counter(st);font-size:11px;color:var(--muted);
+  font-variant-numeric:tabular-nums;padding-top:3px}
+
+@media (max-width:760px){
+  .planner .busy-row .days button{width:28px}
+  .planner .bl-head .caret{display:none}
+}
