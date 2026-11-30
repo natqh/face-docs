@@ -339,3 +339,42 @@ ninja-keys::part(ninja-input){font-size:16px}
   .planner .busy-row .days button{width:28px}
   .planner .bl-head .caret{display:none}
 }
+
+/* ---------- docs: contents strip and folding sections ---------- */
+#docs .toc{display:flex;align-items:baseline;gap:10px 18px;flex-wrap:wrap;margin:22px 0 4px;
+  padding:11px 0 12px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+#docs .toc ul{display:flex;flex-wrap:wrap;gap:4px 16px;list-style:none;margin:0;padding:0;flex:1}
+#docs .toc li{margin:0}
+#docs .toc li button{background:none;border:none;padding:0;cursor:pointer;font-size:12.5px;color:var(--muted);
+  text-align:left;transition:color .16s}
+#docs .toc li button:hover{color:var(--text)}
+#docs .toc>button{background:none;border:1px solid var(--line-2);border-radius:5px;padding:5px 11px;
+  font-size:11.5px;color:var(--muted);cursor:pointer;white-space:nowrap;transition:border-color .16s,color .16s}
+#docs .toc>button:hover{border-color:#6a6c72;color:var(--text)}
+
+#docs .fold{border-bottom:1px solid var(--line);margin:0}
+#docs .fold h2{margin:0;font-size:12px}
+#docs .fold h2 button{display:flex;align-items:center;gap:10px;width:100%;background:none;border:none;
+  padding:13px 0;cursor:pointer;text-align:left;color:var(--soft);font:inherit;font-size:14px;
+  font-weight:500;letter-spacing:-.005em;text-transform:none;transition:color .16s}
+#docs .fold h2 button:hover{color:var(--text)}
+#docs .fold.open h2 button{color:var(--text)}
+#docs .fold h2 em{font-style:normal;font-size:10px;letter-spacing:.05em;text-transform:uppercase;
+  color:var(--muted);border:1px solid var(--line-2);border-radius:3px;padding:2px 6px}
+#docs .fold .caret{margin-left:auto;width:7px;height:7px;flex:none;border-right:1.5px solid var(--muted);
+  border-bottom:1.5px solid var(--muted);transform:rotate(45deg) translateY(-2px);transition:transform .2s var(--ease)}
+#docs .fold.open .caret{transform:rotate(225deg) translateY(-2px)}
+#docs .fold-body{padding:0 0 16px}
+#docs .fold-body>p{margin:0;max-width:72ch}
+
+#docs ol.steps{list-style:none;counter-reset:st;margin:0;padding:0;max-width:72ch}
+#docs ol.steps li{counter-increment:st;display:grid;grid-template-columns:20px 1fr;gap:10px;
+  padding:4px 0;font-size:14px;line-height:1.6;color:var(--soft)}
+#docs ol.steps li::before{content:counter(st);font-size:11px;color:var(--muted);
+  font-variant-numeric:tabular-nums;padding-top:4px}
+
+#docs .fold+h2,#docs .fold~h2{margin-top:24px}
+@media (max-width:760px){
+  #docs .toc{display:block}
+  #docs .toc>button{margin-top:10px}
+}

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CATS, GROUPS, PAGES, PAGE, IMAGES, SAFE_NOTE } from './docs.js';
+import { HOWTO } from './docs-howto.js';
 import { FACE } from './face.js';
 import CountUp from './components/reactbits/CountUp/CountUp.jsx';
 import Planner from './Planner.jsx';
@@ -27,6 +28,27 @@ const Table = ({ rows, head }) => (
     <tbody>{rows.map((r, i) => <tr key={i}>{r.map((c, j) => j ? <td key={j}>{inline(c)}</td> : <th key={j} scope="row">{inline(c)}</th>)}</tr>)}</tbody>
   </table>
 );
+
+/**
+ * A heading that opens. Long pages became a wall of prose, so the explanations
+ * fold away and the headings act as the outline of the page.
+ */
+function Fold({ id, head, kind, open, onToggle, children }) {
+  return (
+    <section className={'fold' + (open ? ' open' : '') + (kind ? ' k-' + kind : '')} id={id}>
+      <h2>
+        <button type="button" aria-expanded={open} onClick={onToggle}>
+          <span>{head}</span>
+          {kind === 'how' && <em>Step by step</em>}
+          <i className="caret" aria-hidden="true" />
+        </button>
+      </h2>
+      {open && <div className="fold-body">{children}</div>}
+    </section>
+  );
+}
+
+const Steps = ({ items }) => <ol className="steps">{items.map((t, i) => <li key={i}>{inline(t)}</li>)}</ol>;
 
 // the overview page: every measure in one table, grouped by section
 function Sheet() {
@@ -101,7 +123,7 @@ function Palette({ api }) {
       // index everything on the page, so a compound named only inside a table is still findable
       keywords: [p.what, p.typical, p.forum, p.how, ...(p.rows || []).flat(), ...(p.works || []).flat(),
         ...(p.safe || []).flat(), ...(p.points || []), ...(p.risks || []), ...(p.skip || []),
-        ...(p.looks || []), ...(p.more || []).flat()]
+        ...(p.looks || []), ...(p.more || []).flat(), ...(HOWTO[p.id] || []).flat(2)]
         .filter(x => typeof x === 'string').join(' ').replace(/\[\[([\w-]+)(?:\|([^\]]*))?\]\]/g, '$2'),
       handler: () => { location.hash = href(p.id); }
     }));
@@ -134,6 +156,27 @@ export default function Docs({ pageId }) {
   const index = PAGES.indexOf(page), prev = PAGES[index - 1], next = PAGES[index + 1];
   const img = page.img && IMAGES[page.img];
   const nums = [page.typical && ['Typical', page.typical], page.forum && ['Forum', page.forum], page.how && ['Measure', page.how]].filter(Boolean);
+
+  // Every foldable section on this page, in render order.
+  const how = HOWTO[page.id] || [];
+  const folds = useMemo(() => [
+    ...(page.more || []).map(([head, text], i) => ({ key: 'm' + i, head, kind: 'why', text })),
+    ...how.map(([head, steps], i) => ({ key: 'h' + i, head, kind: 'how', steps }))
+  ], [page.id]);
+  // The first explanation is open so the page never starts as a list of closed headings.
+  const start = useMemo(() => Object.fromEntries(folds.map((f, i) => [f.key, f.kind === 'how' || i === 0])), [folds]);
+  const [open, setOpen] = useState(start);
+  useEffect(() => { setOpen(start); }, [start]);
+  const allOpen = folds.length > 0 && folds.every(f => open[f.key]);
+  const anchors = [
+    ...folds.map(f => [f.key, f.head]),
+    page.risks && ['risks', 'Risks'], page.skip && ['skip', 'Disputed or risky'],
+    page.safe && ['safe', 'How to do it safely']
+  ].filter(Boolean);
+  const jump = key => () => {
+    setOpen(o => ({ ...o, [key]: true }));
+    requestAnimationFrame(() => document.getElementById(key)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  };
 
   return (
     <div id="docs" className={menu ? 'menu-open' : ''}>
@@ -170,11 +213,31 @@ export default function Docs({ pageId }) {
           {page.works && <><h2>What works</h2><Table rows={page.works} /></>}
           {page.points && <List items={page.points} />}
           {page.sheet && <Sheet />}
-          {/* explanation first, then risks, then what to do about them */}
-          {page.more && page.more.map(([head, text]) => <section key={head} className="more"><h2>{head}</h2><p>{inline(text)}</p></section>)}
-          {page.risks && <><h2>Risks</h2><List items={page.risks} /></>}
-          {page.skip && <><h2>Disputed or risky</h2><List items={page.skip} /></>}
-          {page.safe && <><h2>How to do it safely</h2><p className="note">{SAFE_NOTE}</p><Table rows={page.safe} /></>}
+
+          {/* what is on this page, so a long one can be skimmed before it is read */}
+          {anchors.length > 2 && (
+            <nav className="toc" aria-label="On this page">
+              <ul>{anchors.map(([k, label]) => (
+                <li key={k}><button type="button" onClick={jump(k)}>{label}</button></li>
+              ))}</ul>
+              {folds.length > 1 && (
+                <button type="button" onClick={() => setOpen(allOpen ? {} : Object.fromEntries(folds.map(f => [f.key, true])))}>
+                  {allOpen ? 'Close all' : 'Open all'}
+                </button>
+              )}
+            </nav>
+          )}
+
+          {/* explanation first, then how to do it, then risks and the safety table */}
+          {folds.map(f => (
+            <Fold key={f.key} id={f.key} head={f.head} kind={f.kind} open={!!open[f.key]}
+              onToggle={() => setOpen(o => ({ ...o, [f.key]: !o[f.key] }))}>
+              {f.text ? <p>{inline(f.text)}</p> : <Steps items={f.steps} />}
+            </Fold>
+          ))}
+          {page.risks && <><h2 id="risks">Risks</h2><List items={page.risks} /></>}
+          {page.skip && <><h2 id="skip">Disputed or risky</h2><List items={page.skip} /></>}
+          {page.safe && <><h2 id="safe">How to do it safely</h2><p className="note">{SAFE_NOTE}</p><Table rows={page.safe} /></>}
           {page.skull && <p><a href={'#/skull/' + page.skull}>See the {FACE[page.skull].name.toLowerCase()} on the 3D skull</a></p>}
           <p className="pager">
             {prev ? <a href={href(prev.id)}>Previous: {prev.title}</a> : <span />}
