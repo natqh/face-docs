@@ -19,15 +19,67 @@ export const ACTIVITY = {
   high: { label: 'Active job or 5+ sessions', f: 1.75 }
 };
 export const GOALS = {
-  cut: { label: 'Lose fat', page: 'get-lean' },
-  maintain: { label: 'Stay here', page: 'calories' },
-  lean: { label: 'Build muscle slowly', page: 'muscle' }
+  gain: { label: 'Gain weight', page: 'muscle' },
+  lean: { label: 'Build muscle slowly', page: 'muscle' },
+  maintain: { label: 'Hold while you grow', page: 'calories' },
+  cut: { label: 'Lose fat first', page: 'get-lean' }
 };
 
+/**
+ * Picks the calorie direction from BMI rather than from preference. Staying where
+ * you are is not one of the options: the frame is always being built, so the only
+ * question is whether fat has to come off first.
+ *
+ * BMI cannot tell muscle from fat, and the bands below were drawn for adults, so
+ * both limits are reported alongside the decision instead of being hidden.
+ */
+export function decideGoal({ kg, cm, age = 25 }) {
+  if (!kg || !cm) return null;
+  const bmi = Math.round(kg / ((cm / 100) ** 2) * 10) / 10;
+  // Under 18 the adult cutoffs do not apply: the bands are percentiles for age and
+  // sex, and a deficit during growth costs height and bone. Never cut a teenager.
+  if (age < 18) {
+    // Teen bands are percentiles for age and sex, not these numbers, so this only
+    // chooses between a small surplus and holding. It never runs a deficit: a
+    // deficit during growth costs height and bone you do not get back. Carrying a
+    // lot of weight, the standard approach is to hold it and grow into it, which
+    // is a conversation for a doctor rather than a target from a calculator.
+    const heavy = bmi >= 25;
+    return {
+      bmi, goal: heavy ? 'maintain' : 'lean', band: 'Still growing',
+      why: heavy
+        ? 'Under 18 the adult BMI bands do not apply, so this will not put you in a deficit however the number reads. You get maintenance instead: you keep training, you keep the protein high, and you grow into the weight rather than cutting during the years you are still gaining height. If the weight concerns you, take it to a doctor, who can use the percentile charts this cannot.'
+        : 'Under 18 the adult BMI bands do not apply, so nothing here reads your weight as a problem to fix. You get a small surplus, because a deficit while you are still growing costs height and bone that you do not get back. If your weight genuinely worries you, that conversation happens with a doctor, not with a calculator.'
+    };
+  }
+  if (bmi < 18.5) {
+    return {
+      bmi, goal: 'gain', band: 'Underweight',
+      why: 'Below 18.5 you are under the healthy range, and a deficit is the wrong direction whatever you look like in the mirror. You get a surplus of about 15%, which is faster than a lean gain because there is real ground to cover. Being underweight shows in the face as hollow temples, flat cheeks and dark circles, and none of that improves by eating less.'
+    };
+  }
+  if (bmi < 25) {
+    return {
+      bmi, goal: 'lean', band: 'Healthy weight',
+      why: 'You are inside the healthy range, so there is nothing to lose first. You get a small surplus of about 8%, slow enough that most of what goes on is muscle. If you are at the top of this range and carrying more fat than you want, the slow surplus still works: you will see the jaw and the abs before the scale gives you much.'
+    };
+  }
+  if (bmi < 30) {
+    return {
+      bmi, goal: 'cut', band: 'Overweight',
+      why: 'Above 25, fat comes off before anything else: it is the single biggest change to most faces, and it is the one that makes everything else visible. You still train for the frame throughout, and the protein target is set high to keep the muscle you have. BMI counts muscle as weight, so if you are visibly lean and train hard, read this as a hold rather than a cut.'
+    };
+  }
+  return {
+    bmi, goal: 'cut', band: 'Obese',
+    why: 'Above 30, losing fat is the priority and the health reasons outweigh the appearance ones. The target here is a steady deficit, not a crash: faster loss costs muscle and the face ages for it. Worth a doctor rather than a calculator, especially before any large change, and they can check the things a BMI figure cannot.'
+  };
+}
+
 // What you want out of it. Each one adds blocks to the day.
+// Building the frame is not on this list: it is in every plan, whatever you pick.
 export const FOCUS = {
-  lean: { label: 'Get leaner', note: 'The biggest single change to most faces' },
-  frame: { label: 'Build the frame', note: 'Shoulders, back and neck' },
+  lean: { label: 'Track fat loss closely', note: 'Daily weigh-in and a step target' },
   skin: { label: 'Skin', note: 'Texture, tone and ageing' },
   hair: { label: 'Hair', note: 'Keep what you have, treat the scalp' },
   sleep: { label: 'Fix sleep', note: 'Timing, room and wind-down' },
@@ -139,12 +191,15 @@ export function nutrition({ sex = 'male', age = 25, kg, cm, activity = 'moderate
   if (!kg || !cm) return null;
   const bmr = Math.round(10 * kg + 6.25 * cm - 5 * age + (sex === 'female' ? -161 : 5));
   const tdee = Math.round(bmr * (ACTIVITY[activity] || ACTIVITY.moderate).f);
-  const shift = goal === 'cut' ? -Math.round(tdee * 0.18) : goal === 'lean' ? Math.round(tdee * 0.08) : 0;
+  const shift = goal === 'cut' ? -Math.round(tdee * 0.18)
+    : goal === 'gain' ? Math.round(tdee * 0.15)
+      : goal === 'lean' ? Math.round(tdee * 0.08) : 0;
   const target = Math.round((tdee + shift) / 10) * 10;
   const proteinG = Math.round(kg * (goal === 'cut' ? 2.2 : 1.8));
   const fatG = Math.round(kg * (goal === 'cut' ? 0.7 : 0.9));
   const carbG = Math.max(0, Math.round((target - proteinG * 4 - fatG * 9) / 4));
-  const perWeek = goal === 'cut' ? kg * 0.0075 : goal === 'lean' ? kg * 0.003 : 0;
+  // Gaining: about 0.5% of body weight a week. Faster is mostly fat.
+  const perWeek = goal === 'cut' ? kg * 0.0075 : goal === 'gain' ? kg * 0.005 : goal === 'lean' ? kg * 0.003 : 0;
   return {
     bmr, tdee, target, shift, proteinG, fatG, carbG,
     perWeekKg: Math.round(perWeek * 100) / 100,
@@ -259,8 +314,13 @@ export function buildDay({ wake, train = 'Rest', age = 25, hours, trainWhen = 'e
     add(am, wake + 5, 'Weigh in', 'Same time, after the toilet, before food. Daily swings of 1 to 2 kg are water. The weekly average is the number that means anything.', 'calories', 'Food');
     add(mid, wake + 600, 'Step check', `Hit about ${n ? n.stepsK : 10},000 before the evening. Non-exercise movement falls silently as you diet, so it has to be a number, not an intention.`, 'cardio', 'Move');
   }
-  if (want('frame')) {
-    add(mid, wake + 420, 'Neck work', '15 to 20 slow reps, curls and extensions, 2 to 3 times a week. Compound lifting alone did not grow the neck in the study that checked. Start with no added weight.', 'neck-training', 'Train');
+  // Always on. The frame is the goal of every version of this plan, so it is not
+  // something you opt into: shoulder width, back thickness and neck circumference
+  // are what read as build from across a room, and the neck is the one the split
+  // will not cover on its own.
+  add(mid, wake + 420, 'Neck work', '15 to 20 slow reps, curls and extensions, 2 to 3 times a week. Compound lifting alone did not grow the neck in the study that checked, so it needs its own slot. Start with no added weight.', 'neck-training', 'Train');
+  if (!isRest) {
+    add(mid, trainTime - 5, 'Frame first, today and every session', 'Whatever the split says, the shoulder and back work gets your best effort while you are fresh, and the lateral raises get the full 3-second lowering rather than the last two minutes of the session. Width at the shoulders against a narrow waist is the ratio people read as build, and it is the one you can still move at any age.', 'train-frame', 'Train');
   }
 
   if (has('acne')) {

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { SPLITS, DAY_NAMES, ACTIVITY, GOALS, FOCUS, CONCERNS, EQUIP, TIMES, WEEKLY, buildDay, nutrition, parseTime, fmt } from './planner.js';
+import { SPLITS, DAY_NAMES, ACTIVITY, GOALS, FOCUS, CONCERNS, EQUIP, TIMES, WEEKLY, buildDay, nutrition, decideGoal, parseTime, fmt } from './planner.js';
 import { ALARMS } from './planner-steps.js';
 import { buildICS, download } from './ics.js';
 import { PAGE } from './docs.js';
@@ -9,11 +9,21 @@ const KEY = 'face-docs-planner';
 const DEFAULTS = {
   wake: '7:00 am', hours: '8', age: '25', sex: 'male', units: 'metric',
   cm: '178', kg: '78', ft: '5', inch: '10', lb: '172',
-  activity: 'moderate', goal: 'cut', split: 'ul-4', trainWhen: 'evening', h24: false, day: 0,
+  activity: 'moderate', split: 'ul-4', trainWhen: 'evening', h24: false, day: 0,
   focus: ['lean', 'skin', 'sleep'], concerns: [], equip: 'gym', mins: '60',
   busy: [{ what: 'School', from: '8:30 am', to: '3:30 pm', days: [0, 1, 2, 3, 4] }]
 };
-const load = () => { try { return { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return DEFAULTS; } };
+const load = () => {
+  try {
+    const s = { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) || '{}') };
+    // Saved from an older version: the goal is derived now, and "frame" left the
+    // focus list because the frame work happens in every plan.
+    delete s.goal;
+    s.focus = (s.focus || []).filter(k => FOCUS[k]);
+    s.concerns = (s.concerns || []).filter(k => CONCERNS[k]);
+    return s;
+  } catch { return DEFAULTS; }
+};
 const opts = obj => Object.entries(obj).map(([k, v]) => [k, v.label]);
 // The day tab and the open/closed state are live; everything else needs a regenerate.
 const sig = s => JSON.stringify({ ...s, day: 0 });
@@ -134,8 +144,12 @@ export default function Planner() {
     return m;
   }, [JSON.stringify(s.busy)]);
 
-  const n = useMemo(() => (b ? nutrition({ sex: b.sex, age, kg, cm, activity: b.activity, goal: b.goal, training }) : null),
-    [b && sig(b), training]);
+  // The direction comes from BMI, not from a dropdown: staying where you are is
+  // not a plan, so the only question is whether fat comes off first.
+  const verdict = b ? decideGoal({ kg, cm, age }) : null;
+  const goal = verdict ? verdict.goal : 'lean';
+  const n = useMemo(() => (b ? nutrition({ sex: b.sex, age, kg, cm, activity: b.activity, goal, training }) : null),
+    [b && sig(b), training, goal]);
   const dayPlan = (d, cfg) => buildDay({
     wake, train: week[d], age, hours, trainWhen: cfg.trainWhen, h24: cfg.h24, n,
     focus: cfg.focus, concerns: cfg.concerns, equip: cfg.equip, mins: parseInt(cfg.mins, 10) || 60,
@@ -149,6 +163,12 @@ export default function Planner() {
     requestAnimationFrame(() => out.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   };
   const ready = parseTime(s.wake) != null && (s.units === 'metric' ? (+s.cm > 0 && +s.kg > 0) : (+s.ft > 0 && +s.lb > 0));
+
+  // The same verdict from what is currently typed, so the direction is visible
+  // before you press Generate rather than appearing afterwards as a surprise.
+  const liveCm = s.units === 'metric' ? parseFloat(s.cm) : ((parseFloat(s.ft) || 0) * 12 + (parseFloat(s.inch) || 0)) * 2.54;
+  const liveKg = s.units === 'metric' ? parseFloat(s.kg) : (parseFloat(s.lb) || 0) * 0.45359237;
+  const live = liveCm > 50 && liveKg > 20 ? decideGoal({ kg: liveKg, cm: liveCm, age: parseInt(s.age, 10) || 25 }) : null;
 
   const toggleAll = () => {
     const next = !allOpen;
@@ -241,9 +261,14 @@ export default function Planner() {
             </>
           )}
           <Field label="Daily activity"><Select wide label="Activity" value={s.activity} onChange={v => set('activity', v)} options={opts(ACTIVITY)} /></Field>
-          <Field label="Goal"><Select label="Goal" value={s.goal} onChange={v => set('goal', v)} options={opts(GOALS)} /></Field>
           <Field label="Clock"><Select label="Clock" value={s.h24 ? '24' : '12'} onChange={v => set('h24', v === '24')} options={[['12', '12 hour'], ['24', '24 hour']]} /></Field>
         </div>
+        {live && (
+          <div className={'verdict v-' + live.goal}>
+            <b>BMI {live.bmi} <span>{live.band}</span></b>
+            <p><strong>{GOALS[live.goal].label}.</strong> {live.why}</p>
+          </div>
+        )}
       </section>
 
       {/* ---- hours you are not free ---- */}
@@ -315,7 +340,9 @@ export default function Planner() {
                 <tbody>
                   <tr><th scope="row">At rest you burn</th><td>{n.bmr} kcal. Mifflin-St Jeor equation from your height, weight, age and sex, accurate to about 10% for a given person.</td></tr>
                   <tr><th scope="row">With your activity</th><td>{n.tdee} kcal a day. That is maintenance: eat this and weight holds.</td></tr>
-                  <tr><th scope="row">Your goal shifts it</th><td>{n.shift === 0 ? 'No change. Maintenance.' : `${n.shift > 0 ? '+' : ''}${n.shift} kcal, so ${n.target} a day.`} {n.perWeekKg > 0 && `About ${metric ? n.perWeekKg + ' kg' : lb(n.perWeekKg) + ' lb'} a week.`} <a href={'#/docs/' + GOALS[b.goal].page}>{PAGE[GOALS[b.goal].page].title}</a></td></tr>
+                  <tr><th scope="row">Your BMI sets the direction</th><td><b>BMI {verdict.bmi}, {verdict.band.toLowerCase()}, so: {GOALS[goal].label.toLowerCase()}.</b> {n.shift === 0 ? 'No change to the target.' : `${n.shift > 0 ? '+' : ''}${n.shift} kcal, so ${n.target} a day.`} {n.perWeekKg > 0 && `About ${metric ? n.perWeekKg + ' kg' : lb(n.perWeekKg) + ' lb'} a week.`} <a href={'#/docs/' + GOALS[goal].page}>{PAGE[GOALS[goal].page].title}</a></td></tr>
+                  <tr><th scope="row">Why that one</th><td>{verdict.why}</td></tr>
+                  <tr><th scope="row">Either way, the frame</th><td>Every version of this plan trains for the frame: shoulder width, back thickness and a neck that the split will not grow on its own. On a cut that keeps the muscle you have and the protein target is set high for it; on a surplus it is what the extra calories are for. <a href="#/docs/train-frame">Shoulders and back</a></td></tr>
                   <tr><th scope="row">Fibre</th><td>About {n.fibreG} g a day. Vegetables, fruit, beans and whole grains. <a href="#/docs/micronutrients">Vitamins and minerals</a></td></tr>
                   <tr><th scope="row">Check it is working</th><td>Weigh every morning, compare weekly averages. If the average has not moved in 2 weeks, change by 100 to 200 kcal. <a href="#/docs/calories">Calories and targets</a></td></tr>
                 </tbody>

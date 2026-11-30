@@ -378,3 +378,13 @@ ninja-keys::part(ninja-input){font-size:16px}
   #docs .toc{display:block}
   #docs .toc>button{margin-top:10px}
 }
+
+/* ---------- planner: the BMI verdict ---------- */
+.planner .verdict{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.planner .verdict b{display:flex;align-items:baseline;gap:9px;font-size:15px;font-weight:600;letter-spacing:-.01em}
+.planner .verdict b span{font-size:10.5px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;
+  color:var(--muted);border:1px solid var(--line-2);border-radius:3px;padding:2px 7px}
+#docs .planner .verdict p{margin:6px 0 0;font-size:13px;line-height:1.6;color:var(--muted);max-width:76ch}
+#docs .planner .verdict strong{color:var(--soft);font-weight:600}
+.planner .verdict.v-cut b span{color:#d6b48a;border-color:#6d5f4a}
+.planner .verdict.v-gain b span{color:#8ab4d6;border-color:#4a5c6d}
