@@ -172,8 +172,9 @@ export function buildDay({ wake, train = 'Rest', age = 25, hours, trainWhen = 'e
     : { ...S0, mins: Math.min(S0.mins, mins), work: S0.work.slice(0, fit) };
   const P = [];
   const phase = (name, note) => { P.push({ name, note, blocks: [] }); return P[P.length - 1]; };
+  let seq = 0;
   const add = (p, time, title, detail, page, tag, opt) => p.blocks.push({
-    time, t: fmt(time, h24), title, detail, page, tag,
+    time, t: fmt(time, h24), title, detail, page, tag, seq: seq++,
     steps: STEPS[title] || null, ...opt
   });
   const mealP = n ? `about ${n.perMeal} g protein` : 'protein';
@@ -298,9 +299,14 @@ export function buildDay({ wake, train = 'Rest', age = 25, hours, trainWhen = 'e
     }
   }
 
+  // One list in clock order. The phases are only labels: once a block moves around
+  // your busy hours it can land anywhere, so grouping by phase would print 5pm above
+  // 11am. The heading reappears wherever the day goes back into that part of itself.
   const fromWake = t => ((t - wake) % 1440 + 1440) % 1440;
-  for (const p of P) p.blocks.sort((a, b) => fromWake(a.time) - fromWake(b.time));
-  return { phases: P, bed, need, session: S, busy: wins, clashes };
+  const timeline = [];
+  for (const p of P) for (const b of p.blocks) timeline.push({ ...b, phase: p.name, phaseNote: p.note });
+  timeline.sort((a, b) => fromWake(a.time) - fromWake(b.time) || a.seq - b.seq);
+  return { timeline, bed, need, session: S, busy: wins, clashes };
 }
 
 /**

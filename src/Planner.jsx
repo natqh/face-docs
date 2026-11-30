@@ -153,11 +153,46 @@ export default function Planner() {
   const toggleAll = () => {
     const next = !allOpen;
     setAllOpen(next);
-    if (!next) { setOpen({}); return; }
-    const o = {};
-    for (const ph of plan.phases) for (const bl of ph.blocks) o[ph.name + bl.title + bl.time] = true;
-    setOpen(o);
+    setOpen(next ? Object.fromEntries(plan.timeline.map(bl => [bl.seq, true])) : {});
   };
+
+  // The day in clock order, cut into runs wherever the part of the day changes.
+  // A phase can appear more than once: a session pushed past school really does
+  // sit in the middle of the afternoon, and pretending otherwise is what put 5pm
+  // above 11am. The note under the heading only prints the first time.
+  const runs = useMemo(() => {
+    if (!plan) return [];
+    let r = [];
+    for (const bl of plan.timeline) {
+      const last = r[r.length - 1];
+      if (last && last.name === bl.phase) last.blocks.push(bl);
+      else r.push({ name: bl.phase, note: bl.phaseNote, blocks: [bl] });
+    }
+    // A stray block or two between two runs of the same part of the day is not worth
+    // a heading of its own; without this a walk landing mid-session splits Training in
+    // half. Each block keeps its own tag, so nothing is lost by absorbing it.
+    for (let changed = true; changed;) {
+      changed = false;
+      for (let i = 1; i < r.length - 1; i++) {
+        if (r[i].blocks.length > 2 || r[i - 1].name !== r[i + 1].name) continue;
+        // Never absorb part of a session: the lifting keeps its own heading even
+        // when a walk or a meal lands in the middle of it.
+        if (r[i].blocks.some(x => x.grp)) continue;
+        r[i - 1].blocks.push(...r[i].blocks, ...r[i + 1].blocks);
+        r.splice(i, 2);
+        changed = true;
+        break;
+      }
+    }
+    // The note under a heading only prints the first time that heading appears.
+    const seen = new Set();
+    r = r.map(run => {
+      const note = seen.has(run.name) ? null : run.note;
+      seen.add(run.name);
+      return { ...run, note };
+    });
+    return r;
+  }, [plan]);
 
   // Exports every day of the week, not just the one on screen, with the alarm-worthy
   // blocks only. The phone's calendar fires the alerts; a web page cannot.
@@ -166,7 +201,7 @@ export default function Planner() {
     for (let d = 0; d < 7; d++) {
       const p = dayPlan(d, b);
       const events = [];
-      for (const ph of p.phases) for (const bl of ph.blocks) {
+      for (const bl of p.timeline) {
         if (!ALARMS.has(bl.title)) continue;
         const detail = [bl.detail, ...(bl.steps || []).map((x, i) => `${i + 1}. ${x}`)].filter(Boolean).join('\n');
         events.push({ title: bl.title, mins: bl.time, detail, page: bl.page, dur: bl.title === 'Warm up' ? p.session.mins : 15 });
@@ -178,7 +213,7 @@ export default function Planner() {
 
   const kcalToday = n && (training ? n.target : Math.round((n.target - 100) / 10) * 10);
   const lb = x => Math.round(x / 0.45359237 * 10) / 10;
-  const count = plan && plan.phases.reduce((a, p) => a + p.blocks.length, 0);
+  const count = plan && plan.timeline.length;
 
   return (
     <div className="planner">
@@ -317,18 +352,17 @@ export default function Planner() {
               <button type="button" onClick={exportWeek}>Send the week to my phone</button>
             </div>
 
-            {plan.phases.map(ph => (
-              <section className="phase" key={ph.name}>
+            {runs.map((ph, i) => (
+              <section className="phase" key={ph.name + i}>
                 <div className="phase-head">
                   <h2>{ph.name}</h2>
-                  <p>{ph.note}</p>
+                  {ph.note && <p>{ph.note}</p>}
                 </div>
                 <ol>
-                  {ph.blocks.map(bl => {
-                    const id = ph.name + bl.title + bl.time;
-                    return <Block key={id} bl={bl} open={!!open[id]}
-                      onToggle={() => setOpen(o => ({ ...o, [id]: !o[id] }))} />;
-                  })}
+                  {ph.blocks.map(bl => (
+                    <Block key={bl.seq} bl={bl} open={!!open[bl.seq]}
+                      onToggle={() => setOpen(o => ({ ...o, [bl.seq]: !o[bl.seq] }))} />
+                  ))}
                 </ol>
               </section>
             ))}
