@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { SPLITS, DAY_NAMES, ACTIVITY, GOALS, FOCUS, CONCERNS, EQUIP, TIMES, WEEKLY, buildDay, nutrition, decideGoal, parseTime, fmt } from './planner.js';
 import { ALARMS } from './planner-steps.js';
+import { TRAINED, bodyComp, project, milestones } from './project.js';
 import { buildICS, download } from './ics.js';
 import { PAGE } from './docs.js';
 import Select from './Select.jsx';
@@ -9,7 +10,7 @@ const KEY = 'face-docs-planner';
 const DEFAULTS = {
   wake: '7:00 am', hours: '8', age: '25', sex: 'male', units: 'metric',
   cm: '178', kg: '78', ft: '5', inch: '10', lb: '172',
-  activity: 'moderate', split: 'ul-4', trainWhen: 'evening', h24: false, day: 0,
+  activity: 'moderate', trained: 'mid', split: 'ul-4', trainWhen: 'evening', h24: false, day: 0,
   focus: ['lean', 'skin', 'sleep'], concerns: [], equip: 'gym', mins: '60',
   busy: [{ what: 'School', from: '8:30 am', to: '3:30 pm', days: [0, 1, 2, 3, 4] }]
 };
@@ -148,8 +149,18 @@ export default function Planner() {
   // not a plan, so the only question is whether fat comes off first.
   const verdict = b ? decideGoal({ kg, cm, age }) : null;
   const goal = verdict ? verdict.goal : 'lean';
-  const n = useMemo(() => (b ? nutrition({ sex: b.sex, age, kg, cm, activity: b.activity, goal, training }) : null),
+  const comp = b ? bodyComp({ sex: b.sex, age, kg, cm }) : null;
+  const n = useMemo(() => (b ? nutrition({ sex: b.sex, age, kg, cm, activity: b.activity, goal, training, lbm: comp && comp.lbm }) : null),
     [b && sig(b), training, goal]);
+  // The week-by-week simulation. Recomputed only on a rebuild, since it is 52
+  // iterations of Mifflin-St Jeor and nothing about it changes with the day tab.
+  const proj = useMemo(() => (b ? project({
+    sex: b.sex, age, kg, cm, activityF: (ACTIVITY[b.activity] || ACTIVITY.moderate).f, goal, trained: b.trained
+  }) : null), [b && sig(b), goal]);
+  const marks = useMemo(() => milestones(proj), [proj]);
+  // Index of the last week still in deficit, so the drift example never quotes a
+  // maintenance week back at you as if the target had gone up.
+  const lastCut = proj ? Math.max(0, Math.min(25, (proj.hit || 52) - 1)) : 0;
   const dayPlan = (d, cfg) => buildDay({
     wake, train: week[d], age, hours, trainWhen: cfg.trainWhen, h24: cfg.h24, n,
     focus: cfg.focus, concerns: cfg.concerns, equip: cfg.equip, mins: parseInt(cfg.mins, 10) || 60,
@@ -298,6 +309,9 @@ export default function Planner() {
           <Field label="Split"><Select wide label="Split" value={s.split} onChange={v => set('split', v)} options={opts(SPLITS)} /></Field>
           <Field label="What you have"><Select wide label="Equipment" value={s.equip} onChange={v => set('equip', v)} options={opts(EQUIP)} /></Field>
           <Field label="Time per session"><Select label="Time" value={String(s.mins)} onChange={v => set('mins', v)} options={opts(TIMES)} /></Field>
+          <Field label="Lifting for" hint="Sets how fast muscle can arrive">
+            <Select wide label="Training experience" value={s.trained} onChange={v => set('trained', v)} options={opts(TRAINED)} />
+          </Field>
           <Field label="Train when" hint="Moved if it lands in your busy hours">
             <Select label="Train when" value={s.trainWhen} onChange={v => set('trainWhen', v)} options={[['morning', 'Morning'], ['evening', 'Afternoon or evening']]} />
           </Field>
@@ -345,6 +359,91 @@ export default function Planner() {
                   <tr><th scope="row">Either way, the frame</th><td>Every version of this plan trains for the frame: shoulder width, back thickness and a neck that the split will not grow on its own. On a cut that keeps the muscle you have and the protein target is set high for it; on a surplus it is what the extra calories are for. <a href="#/docs/train-frame">Shoulders and back</a></td></tr>
                   <tr><th scope="row">Fibre</th><td>About {n.fibreG} g a day. Vegetables, fruit, beans and whole grains. <a href="#/docs/micronutrients">Vitamins and minerals</a></td></tr>
                   <tr><th scope="row">Check it is working</th><td>Weigh every morning, compare weekly averages. If the average has not moved in 2 weeks, change by 100 to 200 kcal. <a href="#/docs/calories">Calories and targets</a></td></tr>
+                </tbody>
+              </table>
+            </section>
+
+            {/* ---- getting there ---- */}
+            <section className="card">
+              <h2>Getting there</h2>
+              <div className="stats">
+                <div><b>{proj.bf}%</b><span>body fat, estimated</span><i>give or take {proj.bfErr}</i></div>
+                <div><b>{metric ? proj.lbm : lb(proj.lbm)}{metric ? ' kg' : ' lb'}</b><span>lean mass</span><i>{metric ? proj.fatKg : lb(proj.fatKg)} {metric ? 'kg' : 'lb'} of fat</i></div>
+                <div><b>{proj.ffmi}</b><span>FFMI</span><i>{proj.leanHeadroom > 0 ? `${metric ? proj.leanHeadroom : lb(proj.leanHeadroom)} ${metric ? 'kg' : 'lb'} below ${proj.ffmiHigh}` : `past ${proj.ffmiHigh}`}</i></div>
+                <div><b>{metric ? proj.goalKg : lb(proj.goalKg)}{metric ? ' kg' : ' lb'}</b><span>target</span><i>{proj.goalLabel}</i></div>
+                <div><b>{proj.reached ? proj.months : '36+'}</b><span>months</span><i>{proj.reached ? `about ${proj.hit} weeks` : 'more than three years out'}</i></div>
+                <div><b>{metric ? proj.weeklyTarget : lb(proj.weeklyTarget)}{metric ? ' kg' : ' lb'}</b><span>a week</span><i>{goal === 'cut' ? 'the rate that keeps muscle' : 'what muscle can keep up with'}</i></div>
+              </div>
+
+              {marks.length > 0 && (
+                <ol className="marks">
+                  {marks.map((m, i) => (
+                    <li key={i} className={m.kind === 'goal' ? 'goal' : ''}>
+                      <b>Week {m.week}</b>
+                      <span>{m.label}</span>
+                      <i>{metric ? m.kg + ' kg' : lb(m.kg) + ' lb'}</i>
+                      <u>{new Date(Date.now() + m.week * 7 * 864e5).toLocaleDateString(undefined, { month: 'short', year: 'numeric' })}</u>
+                    </li>
+                  ))}
+                </ol>
+              )}
+
+              <table className="why">
+                <tbody>
+                  <tr><th scope="row">How the body fat figure is made</th><td>
+                    Deurenberg 1991, from 1,229 people aged 7 to 83: {proj.child
+                      ? 'the under-18 equation, which fits far worse than the adult one at R² 0.38'
+                      : 'body fat = 1.20 × BMI + 0.23 × age − 10.8 if male − 5.4, R² 0.79'}. The standard error
+                    is {proj.bfErr} percentage points either way, which is the width of a whole physique, and it reads high on
+                    heavier people. A caliper or a scan beats it. It is here because every number below needs lean mass, and
+                    scaling those off total weight is worse than estimating.
+                  </td></tr>
+                  <tr><th scope="row">Why protein is {n.proteinG} g</th><td>
+                    {metric ? proj.lbm : lb(proj.lbm)} {metric ? 'kg' : 'lb'} of lean mass × {goal === 'cut' ? '2.6' : '2.2'} g.
+                    Fat tissue does not need feeding, so taking protein off bodyweight overshoots at a higher body fat and
+                    undershoots at a low one. On a deficit the figure goes up, not down: holding muscle is the whole job.
+                    <a href="#/docs/protein">Protein</a>
+                  </td></tr>
+                  <tr><th scope="row">FFMI {proj.ffmi}, and what it means</th><td>
+                    Lean mass divided by height squared. About {proj.ffmiHigh} is roughly the 97th percentile of drug-free
+                    potential, from Kouri 1995 on 157 lifters, not a wall: drug-tested athletes above it have been reported
+                    since. Lean mass also counts bone, organs and water, not just muscle, so it is a rough marker rather than
+                    a verdict. {proj.leanHeadroom > 0
+                      ? `You have about ${metric ? proj.leanHeadroom : lb(proj.leanHeadroom)} ${metric ? 'kg' : 'lb'} of lean mass between here and it.`
+                      : 'You are past it, which usually means the body fat estimate is reading low.'}
+                  </td></tr>
+                  {goal !== 'cut' && (
+                    <tr><th scope="row">Why {proj.weeklyTarget} {metric ? 'kg' : 'lb'} a week and not more</th><td>
+                      {proj.trainedNote} rate: about {proj.monthlyPct}% of bodyweight a month, so around {metric ? proj.leanGain : lb(proj.leanGain)} {metric ? 'kg' : 'lb'} over
+                      a year{proj.yearVsHeadroom ? `, which is ${proj.yearVsHeadroom}% of the lean mass you have left before FFMI ${proj.ffmiHigh}` : ''}. These
+                      bands are practitioner estimates rather than trial data, and beginner gains are front-loaded. Eating
+                      faster than this does not build muscle faster, it adds fat you then have to cut off, which costs months.
+                      <a href="#/docs/muscle">Build muscle</a>
+                    </td></tr>
+                  )}
+                  {goal === 'cut' && (
+                    <tr><th scope="row">The deficit is not a fixed number</th><td>
+                      The simulation recomputes BMR every week from the new weight, so the target drifts down as you do:
+                      {' '}{proj.weeks[0].intake} kcal this week against {proj.weeks[lastCut].intake} at
+                      week {lastCut + 1}, the last week of the deficit or six months in, whichever comes first.
+                      It also discounts expenditure by up to {proj.adaptEnd}% over
+                      {' '}16 weeks for adaptive thermogenesis, where expenditure falls further than the weight loss alone
+                      predicts. The size of that effect is argued over and some of it fades once weight is stable, so this
+                      uses a deliberately modest figure. The target never goes below your BMR of {proj.floor} kcal.
+                    </td></tr>
+                  )}
+                  <tr><th scope="row">The arithmetic underneath</th><td>
+                    A kilogram of fat holds about 7,700 kcal and a kilogram of lean tissue about 1,800, which is why a
+                    surplus adds weight far faster per calorie than a deficit removes it. Losing is costed at
+                    {' '}{proj.kcalPerKgLost} kcal/kg, assuming 90% of it is fat, which only holds with the protein target met
+                    and hard lifting. Gaining is costed at {proj.kcalPerKgGained} kcal/kg at a 60/40 lean-to-fat split.
+                  </td></tr>
+                  <tr><th scope="row">What this cannot know</th><td>
+                    Your real expenditure, your adherence, your body fat to better than about {proj.bfErr} points, or how your
+                    sleep and stress land. Treat the date as the optimistic end of a range. The weekly weigh-in average is the
+                    only thing that tells you whether any of this is true for you, and after two flat weeks you change the
+                    target by 100 to 200 kcal rather than waiting on the projection. <a href="#/docs/calories">Calories and targets</a>
+                  </td></tr>
                 </tbody>
               </table>
             </section>

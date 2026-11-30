@@ -177,7 +177,7 @@ export const parseTime = str => {
 export const sleepNeed = age => (age && age < 18 ? 9 : 8);
 
 /** Calories and macros. Mifflin-St Jeor for BMR, then activity, then the goal. */
-export function nutrition({ sex = 'male', age = 25, kg, cm, activity = 'moderate', goal = 'cut', training = false }) {
+export function nutrition({ sex = 'male', age = 25, kg, cm, activity = 'moderate', goal = 'cut', training = false, lbm = 0 }) {
   if (!kg || !cm) return null;
   const bmr = Math.round(10 * kg + 6.25 * cm - 5 * age + (sex === 'female' ? -161 : 5));
   const tdee = Math.round(bmr * (ACTIVITY[activity] || ACTIVITY.moderate).f);
@@ -185,7 +185,12 @@ export function nutrition({ sex = 'male', age = 25, kg, cm, activity = 'moderate
     : goal === 'gain' ? Math.round(tdee * 0.15)
       : goal === 'lean' ? Math.round(tdee * 0.08) : 0;
   const target = Math.round((tdee + shift) / 10) * 10;
-  const proteinG = Math.round(kg * (goal === 'cut' ? 2.2 : 1.8));
+  // Protein from lean mass, not bodyweight. Fat tissue does not need feeding, so
+  // scaling off total weight overshoots badly at a high body fat and undershoots
+  // at a low one. 2.6 g per kg of lean mass on a deficit, where the job is holding
+  // on to what you have; 2.2 on a surplus. Falls back to bodyweight if the body
+  // composition estimate is unavailable.
+  const proteinG = Math.round(lbm ? lbm * (goal === 'cut' ? 2.6 : 2.2) : kg * (goal === 'cut' ? 2.2 : 1.8));
   const fatG = Math.round(kg * (goal === 'cut' ? 0.7 : 0.9));
   const carbG = Math.max(0, Math.round((target - proteinG * 4 - fatG * 9) / 4));
   // Gaining: about 0.5% of body weight a week. Faster is mostly fat.
@@ -193,7 +198,7 @@ export function nutrition({ sex = 'male', age = 25, kg, cm, activity = 'moderate
   return {
     bmr, tdee, target, shift, proteinG, fatG, carbG,
     perWeekKg: Math.round(perWeek * 100) / 100,
-    perMeal: Math.round((kg * 0.4) / 5) * 5,
+    perMeal: Math.round(proteinG / (training ? 4 : 3) / 5) * 5,
     meals: training ? 4 : 3,
     waterL: Math.round((kg * 0.033 + (training ? 0.5 : 0)) * 10) / 10,
     fibreG: Math.round((target / 1000) * 14),
