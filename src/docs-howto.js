@@ -2,7 +2,7 @@
 // so a page explains the mechanism and then tells you how to actually do the thing.
 // Single-sourced: the planner and the docs render the same steps, so they cannot drift.
 
-import { STEPS } from './planner-steps.js';
+import { STEPS, WHAT } from './planner-steps.js';
 
 // page id -> the step lists that belong on it, in the order they should read.
 const MAP = {
@@ -89,9 +89,43 @@ const RENAME = {
   'Chewing, if you do it': 'Chewing safely'
 };
 
-export const HOWTO = Object.fromEntries(
+const BASE = Object.fromEntries(
   Object.entries(MAP).map(([id, titles]) => [
     id,
     titles.filter(t => STEPS[t]).map(t => [RENAME[t] || t, STEPS[t]])
   ]).filter(([, v]) => v.length)
 );
+
+// A movement glossary. Someone reading "Row 4 x 8-12" in the planner needs to know
+// what a row is before any form cue means anything, so the same WHAT entries the
+// planner uses are listed here under the page that teaches the session.
+const LABEL = {
+  squat: 'Squat', 'leg press': 'Leg press', 'split squat': 'Split squat',
+  romanian: 'Romanian deadlift', 'hip thrust': 'Hip thrust',
+  'incline press': 'Incline press', 'overhead press': 'Overhead press',
+  'pull-up': 'Pull-up', pulldown: 'Lat pulldown', row: 'Row',
+  'face pull': 'Face pull', 'lateral raise': 'Lateral raise',
+  curl: 'Biceps curl', triceps: 'Triceps pushdown or overhead extension',
+  'calf raise': 'Calf raise', 'neck curl': 'Neck curl and extension',
+  abs: 'Abs', 'push-up': 'Push-up', 'pike push-up': 'Pike push-up',
+  'inverted row': 'Inverted row and door-bar pull-up', walk: 'Walk'
+};
+
+const GYM = ['squat', 'leg press', 'romanian', 'hip thrust', 'incline press',
+  'overhead press', 'pull-up', 'pulldown', 'row', 'face pull', 'lateral raise',
+  'curl', 'triceps', 'calf raise', 'neck curl', 'abs'];
+const HOME = ['push-up', 'pike push-up', 'inverted row', 'split squat',
+  'hip thrust', 'neck curl', 'abs', 'walk'];
+
+// Third element marks the fold as reference rather than a step list, so twenty
+// exercises do not all open at once on the page.
+const glossary = keys => keys.map(k => {
+  const w = (WHAT.find(([key]) => key === k) || [])[1];
+  return w && [LABEL[k] || k, [w.is, w.kit, w.swap, w.start], 'ref'];
+}).filter(Boolean);
+
+export const HOWTO = {
+  ...BASE,
+  'training-basics': [...(BASE['training-basics'] || []), ...glossary(GYM)],
+  'home-training': [...(BASE['home-training'] || []), ...glossary(HOME)]
+};

@@ -1,7 +1,7 @@
 // Builds a day plan, calorie target and macros from your numbers.
 // Every rule here comes from a docs page and each block names it, so nothing is invented at the UI layer.
 
-import { STEPS, formFor } from './planner-steps.js';
+import { STEPS, formFor, whatIs } from './planner-steps.js';
 
 export const SPLITS = {
   'full-3': { label: '3 days, full body', days: ['Full body', 'Rest', 'Full body', 'Rest', 'Full body', 'Rest', 'Rest'] },
@@ -246,7 +246,7 @@ export function buildDay({ wake, train = 'Rest', age = 25, hours, trainWhen = 'e
     add(tp, trainTime - 25, 'Pre-training food', 'Carbohydrate 1 to 3 hours before helps performance. Caffeine 3 to 6 mg per kg, 30 to 60 minutes before, if it is early enough in the day.', 'meal-timing', 'Food', G);
     add(tp, trainTime, 'Warm up', '5 minutes easy movement, then 2 to 3 ramp-up sets on the first exercise. Technique before load.', 'training-basics', 'Train', G);
     S.work.forEach(([name, sets, why], i) => add(tp, trainTime + 8 + i * 8, sets ? `${name}  ${sets}` : name, why, S.page, 'Train',
-      { ...G, steps: formFor(name) }));
+      { ...G, steps: formFor(name), what: whatIs(name) }));
     add(tp, trainTime + S.mins, 'Post-training meal', `${mealP} plus carbohydrate. There is no 30-minute window: within a couple of hours either side is enough.`, 'meal-timing', 'Food', G);
   } else {
     const tp = phase('Rest day', 'Growth happens between sessions.');

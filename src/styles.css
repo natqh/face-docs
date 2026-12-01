@@ -403,3 +403,18 @@ ninja-keys::part(ninja-input){font-size:16px}
   .planner ol.marks li{grid-template-columns:60px 1fr;gap:2px 10px}
   .planner ol.marks li i,.planner ol.marks li u{grid-column:2;text-align:left}
 }
+
+/* ---------- what an exercise actually is ---------- */
+#docs dl.what{margin:8px 0 0;max-width:72ch;display:grid;
+  grid-template-columns:max-content 1fr;gap:4px 14px;align-items:baseline}
+#docs dl.what dt{font-size:11px;letter-spacing:.05em;text-transform:uppercase;
+  color:var(--muted);white-space:nowrap;padding-top:3px}
+#docs dl.what dd{margin:0;font-size:13.5px;line-height:1.55;color:var(--soft)}
+#docs .planner .steps-head{margin:13px 0 0;font-size:11px;letter-spacing:.05em;
+  text-transform:uppercase;color:var(--muted)}
+#docs dl.what + .steps-head{border-top:1px solid var(--line);padding-top:11px}
+
+@media (max-width:620px){
+  #docs dl.what{grid-template-columns:1fr;gap:1px}
+  #docs dl.what dt{padding-top:7px}
+}

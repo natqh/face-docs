@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { CATS, GROUPS, PAGES, PAGE, IMAGES, SAFE_NOTE } from './docs.js';
 import { HOWTO } from './docs-howto.js';
 import { FACE } from './face.js';
@@ -40,6 +40,7 @@ function Fold({ id, head, kind, open, onToggle, children }) {
         <button type="button" aria-expanded={open} onClick={onToggle}>
           <span>{head}</span>
           {kind === 'how' && <em>Step by step</em>}
+          {kind === 'ref' && <em>Movement</em>}
           <i className="caret" aria-hidden="true" />
         </button>
       </h2>
@@ -49,6 +50,15 @@ function Fold({ id, head, kind, open, onToggle, children }) {
 }
 
 const Steps = ({ items }) => <ol className="steps">{items.map((t, i) => <li key={i}>{inline(t)}</li>)}</ol>;
+
+// The movement glossary: four fixed questions in the same order the planner asks them.
+// Not a numbered list, because these are not steps you work through.
+const WHAT_LABELS = ['What it is', 'What you need', 'If you cannot do it', 'Where to start'];
+const Facts = ({ items }) => (
+  <dl className="what">
+    {items.map((t, i) => <Fragment key={i}><dt>{WHAT_LABELS[i]}</dt><dd>{inline(t)}</dd></Fragment>)}
+  </dl>
+);
 
 // the overview page: every measure in one table, grouped by section
 function Sheet() {
@@ -161,7 +171,7 @@ export default function Docs({ pageId }) {
   const how = HOWTO[page.id] || [];
   const folds = useMemo(() => [
     ...(page.more || []).map(([head, text], i) => ({ key: 'm' + i, head, kind: 'why', text })),
-    ...how.map(([head, steps], i) => ({ key: 'h' + i, head, kind: 'how', steps }))
+    ...how.map(([head, steps, kind], i) => ({ key: 'h' + i, head, kind: kind || 'how', steps }))
   ], [page.id]);
   // The first explanation is open so the page never starts as a list of closed headings.
   const start = useMemo(() => Object.fromEntries(folds.map((f, i) => [f.key, f.kind === 'how' || i === 0])), [folds]);
@@ -232,7 +242,7 @@ export default function Docs({ pageId }) {
           {folds.map(f => (
             <Fold key={f.key} id={f.key} head={f.head} kind={f.kind} open={!!open[f.key]}
               onToggle={() => setOpen(o => ({ ...o, [f.key]: !o[f.key] }))}>
-              {f.text ? <p>{inline(f.text)}</p> : <Steps items={f.steps} />}
+              {f.text ? <p>{inline(f.text)}</p> : f.kind === 'ref' ? <Facts items={f.steps} /> : <Steps items={f.steps} />}
             </Fold>
           ))}
           {page.risks && <><h2 id="risks">Risks</h2><List items={page.risks} /></>}

@@ -85,7 +85,7 @@ function BusyRow({ row, onChange, onRemove }) {
 
 /** One line of the day. Collapsed by default, so the timeline can be read at a glance. */
 function Block({ bl, open, onToggle }) {
-  const body = bl.detail || bl.steps;
+  const body = bl.detail || bl.steps || bl.what;
   return (
     <li className={(bl.busy ? 'is-busy ' : '') + (open ? 'open' : '')}>
       <time>{bl.t}</time>
@@ -100,7 +100,15 @@ function Block({ bl, open, onToggle }) {
         {open && body && (
           <div className="bl-body">
             {bl.detail && <p>{bl.detail}</p>}
-            {bl.steps && <ol className="steps">{bl.steps.map((st, i) => <li key={i}>{st}</li>)}</ol>}
+            {bl.what && (
+              <dl className="what">
+                <dt>What it is</dt><dd>{bl.what.is}</dd>
+                <dt>What you need</dt><dd>{bl.what.kit}</dd>
+                <dt>If you cannot do it</dt><dd>{bl.what.swap}</dd>
+                <dt>Where to start</dt><dd>{bl.what.start}</dd>
+              </dl>
+            )}
+            {bl.steps && <><p className="steps-head">How to do it</p><ol className="steps">{bl.steps.map((st, i) => <li key={i}>{st}</li>)}</ol></>}
             {PAGE[bl.page] && <a href={'#/docs/' + bl.page}>{PAGE[bl.page].title}</a>}
           </div>
         )}

@@ -503,3 +503,148 @@ export const ALARMS = new Set([
   'Warm shower', 'Night skin', 'Retinoid, properly', 'Screens down, lights dim',
   'Wind-down', 'Lights out', 'Brush and floss', 'Room ready'
 ]);
+
+// What each lift actually is, in plain words. The form cues above assume you already
+// know what the movement looks like and which machine it happens on; most people do
+// not, and "Row 4 x 8-12" is not an instruction to anyone who has never seen one.
+// Same longest-key-first matching as FORM.
+export const WHAT = [
+  ['split squat', {
+    is: 'A lunge that stays in one place. One foot forward, the other behind you on a bench or step, and you go straight down and back up on the front leg. The front leg does nearly all the work, which is why one leg at a time beats two for most people.',
+    kit: 'Nothing, or a dumbbell in each hand. A bench, chair or low step for the back foot.',
+    swap: 'Both feet on the floor in a long stride if the balance is not there yet, or rest one hand on a wall.',
+    start: 'Bodyweight only for the first two sessions. Add dumbbells once 12 clean reps a side is easy.'
+  }],
+  ['leg press', {
+    is: 'A machine you sit in with both feet on a large angled plate. You push the plate away by straightening your legs, then let it back down. The same job as a squat with your back supported, so the weight goes on the legs and not on learning to balance a bar.',
+    kit: 'The leg press machine: usually the biggest thing in the gym, either a 45 degree sled you load with plates or a seated one with a weight stack.',
+    swap: 'A goblet squat: hold a single dumbbell against your chest and squat.',
+    start: 'The sled itself weighs something before you add anything. One plate a side is a normal first session.'
+  }],
+  ['squat', {
+    is: 'A barbell resting across your upper back. You bend at the knees and hips until your hips are roughly level with your knees, then stand back up. Trains the whole lower body at once.',
+    kit: 'A squat rack or power rack, the tall frame with hooks you lift the bar out of. Set the hooks at about upper chest height.',
+    swap: 'A goblet squat with one dumbbell at your chest, or the leg press, until the barbell version feels under control.',
+    start: 'The empty bar is 20 kg. Spend a session or two on it alone before adding plates.'
+  }],
+  ['romanian', {
+    is: 'Standing with a bar at your hips, you push your hips backwards and let the bar slide down the front of your thighs until you feel a stretch down the back of your legs, then stand up again. The knees stay slightly bent throughout. Not the same as a deadlift, which starts on the floor.',
+    kit: 'A barbell, or a dumbbell in each hand.',
+    swap: 'A seated or lying hamstring curl machine.',
+    start: 'Light. This is felt as a stretch, not as a heavy lift. The empty bar is enough to begin with.'
+  }],
+  ['hip thrust', {
+    is: 'Shoulders resting on the edge of a bench, feet flat on the floor, a weight across your hips. You drive your hips up until your body is flat from shoulders to knees, then lower. The main glute exercise.',
+    kit: 'A flat bench, plus a barbell with a pad on it, a dumbbell, or the dedicated hip thrust machine if the gym has one.',
+    swap: 'The same movement with no weight at all, or one leg at a time, which is hard enough on its own.',
+    start: 'Bodyweight for a session, then a single dumbbell held across the hips.'
+  }],
+  ['incline press', {
+    is: 'A bench press on a bench tilted up to about 30 degrees, so the weight travels up and slightly back over the upper chest. The incline is the point: flat pressing builds the lower chest, which does far less for how the torso reads.',
+    kit: 'An adjustable bench and either a barbell or two dumbbells. An incline press machine does the same job.',
+    swap: 'Push-ups with your feet on a chair hit nearly the same muscles.',
+    start: 'Dumbbells are easier to learn and safer on your own. Around 10 kg each is a normal start.'
+  }],
+  ['overhead press', {
+    is: 'Standing with the bar or dumbbells at shoulder height, you press them straight up until your arms are locked out above your head. Builds the front and side of the shoulder.',
+    kit: 'A barbell, or a dumbbell in each hand. Standing rather than seated unless your lower back objects.',
+    swap: 'Seated dumbbell press, or the shoulder press machine.',
+    start: 'The empty 20 kg bar is heavy overhead for most beginners. Dumbbells of 8 to 10 kg each is a realistic first weight.'
+  }],
+  ['pike push-up', {
+    is: 'A push-up with your hips pushed high so your body makes an upside-down V and your head points at the floor. Because you are nearly vertical it trains the shoulders instead of the chest.',
+    kit: 'The floor. A step or chair under the feet makes it harder.',
+    swap: 'Press against a wall at a steep angle while the strength builds.',
+    start: 'Feet on the floor first. Raise them only once 12 reps is easy.'
+  }],
+  ['push-up', {
+    is: 'Face down, hands under your chest, body in one straight line from head to heels. You lower your chest to just above the floor and press back up. Feet raised means the feet go on a chair or bench, which tips more of the load onto the upper chest and shoulders.',
+    kit: 'The floor, and something knee to hip height for the feet.',
+    swap: 'Hands on a table or against a wall is much easier. Use that until 10 clean floor reps are there.',
+    start: 'Pick the hand height that lets you do 8 good reps, and lower it over the weeks.'
+  }],
+  ['inverted row', {
+    is: 'The opposite of a push-up. You lie underneath a bar or a sturdy table, grab it, keep your body straight, and pull your chest up to it. A door-bar pull-up is the harder version: hang from a bar in a doorway and pull your chin over it.',
+    kit: 'A bar at roughly hip height, a solid table, or a doorway pull-up bar.',
+    swap: 'The more upright you are, the easier it is. Start nearly standing and walk the feet out over the weeks.',
+    start: 'Feet directly under the bar to begin with.'
+  }],
+  ['pull-up', {
+    is: 'Hanging from a bar overhead with straight arms, you pull yourself up until your chin passes the bar. Trains the broad muscles down the sides of the back, which are what make shoulders look wide from the front.',
+    kit: 'A fixed bar overhead: part of the rack in most gyms, a doorway bar at home.',
+    swap: 'The lat pulldown machine is the same movement sitting down with a weight you can set. Use it until you can do 5 pull-ups. A band looped under the feet also takes some of your weight.',
+    start: 'If you cannot do one, do the lowering half only: jump or step to the top, then take 5 seconds coming down. Five of those is a set.'
+  }],
+  ['pulldown', {
+    is: 'A seated station with a wide bar hanging from a cable above your head. Thighs go under the pads, you pull the bar down to your collarbone and let it rise back up. A pull-up you can make as light as you need.',
+    kit: 'The lat pulldown machine: a seat under a high pulley with a long bar on it.',
+    swap: 'A resistance band anchored over the top of a door.',
+    start: 'About a third of your bodyweight is a normal first setting. Adjust until 10 reps is hard but still clean.'
+  }],
+  ['face pull', {
+    is: 'A rope on a cable set at head height. You pull it towards your face with your elbows high, finishing with your hands beside your ears. It trains the small muscles at the back of the shoulder that hold the shoulders back, which is why it reads as posture rather than size.',
+    kit: 'The cable machine with the rope attachment, pin set at about head height.',
+    swap: 'A resistance band over a door or around a pole at head height.',
+    start: 'Very light, 15 to 20 reps. If you are leaning back to move it, it is too heavy.'
+  }],
+  ['lateral raise', {
+    is: 'Standing with a dumbbell in each hand at your sides, you lift them out sideways to shoulder height with the arms almost straight. This is the exercise that adds width across the shoulders, which is the single biggest change to a male silhouette.',
+    kit: 'Two light dumbbells, a cable, a band, or two filled water bottles.',
+    swap: 'A band under both feet, or bottles. Load matters less here than control does.',
+    start: '4 to 6 kg is a realistic start. Plenty of people who bench a lot still use 8 kg on this one.'
+  }],
+  ['row', {
+    is: 'Bent forward at the hips with a weight hanging below you, you pull it to your lower ribs and lower it again. Builds the thickness of the middle of the back, which is what holds the shoulders back and fills the outline from behind.',
+    kit: 'A barbell, a single dumbbell with your other hand on a bench, or a seated cable row, which is the same pull sitting upright.',
+    swap: 'The seated cable row or a chest-supported machine row if bending over bothers your back.',
+    start: 'Lighter than you think, because the hips can cheat the whole movement. 20 to 30 kg on the bar is a normal start.'
+  }],
+  ['neck curl', {
+    is: 'Lying face up with your head off the end of a bench, you nod your chin down towards your chest and back, slowly. Face down is the extension half. Neck thickness changes the jaw from the side more than almost anything else you can train.',
+    kit: 'A bench. Later a neck harness, or a light plate on the forehead over a folded towel.',
+    swap: 'Lying on a bed with the head just off the edge, no weight at all.',
+    start: 'No added weight for two weeks. Then the smallest plate in the building.'
+  }],
+  ['neck', {
+    is: 'Slow nodding against resistance: chin to chest lying face up, then the reverse lying face down. Neck thickness changes the jaw from the side more than almost anything else you can train.',
+    kit: 'A bench. Later a neck harness, or a light plate on the forehead over a folded towel.',
+    swap: 'Lying on a bed with the head just off the edge, no weight at all.',
+    start: 'No added weight for two weeks. Then the smallest plate in the building.'
+  }],
+  ['triceps', {
+    is: 'Pushdown: a rope or short bar on a high cable, pushed down by straightening the elbows only. Overhead extension: the same straightening with the weight behind your head, which stretches the muscle first. The triceps is most of the size of the upper arm.',
+    kit: 'The cable machine, or one dumbbell held in both hands for the overhead version.',
+    swap: 'Push-ups with the hands close together, or dips between two benches.',
+    start: 'Light enough that only the forearm moves and the elbows stay pinned at your sides.'
+  }],
+  ['curl', {
+    is: 'A dumbbell or bar held with the palms up, elbows at your sides, lifted by bending the elbows only. Trains the biceps, the front of the upper arm.',
+    kit: 'Dumbbells, a barbell, an EZ bar (the wavy one, kinder on the wrists), or a cable.',
+    swap: 'Anything you can hold: a loaded rucksack, a band under your feet.',
+    start: '8 to 10 kg dumbbells for most people. If the hips are swinging, go lighter.'
+  }],
+  ['calf raise', {
+    is: 'Standing with the balls of your feet on the edge of a step, you let the heels drop below the step and then press up onto your toes.',
+    kit: 'A step, or a calf raise machine. Hold something for balance.',
+    swap: 'A stair at home, one leg at a time for more load.',
+    start: 'Bodyweight, both legs, 15 to 20 reps. Add weight when that is easy.'
+  }],
+  ['abs', {
+    is: 'Core work, pick one. Hanging leg raise: hang from a bar and lift your knees or feet. Cable crunch: kneel at a cable and curl your spine down. Weighted plank: a plank with a plate on your back.',
+    kit: 'A pull-up bar, a cable machine, or the floor.',
+    swap: 'Lying leg raises on the floor, or a plank.',
+    start: 'The version you can do 8 to 15 slow reps of. Visible abs come from the calorie target, not from this block.'
+  }],
+  ['walk', {
+    is: 'A walk at a pace where you could still hold a conversation. Not training. It is the part of your daily burn that quietly falls when you diet, which is why it gets a number.',
+    kit: 'Shoes, and daylight if you can.',
+    swap: 'Any sport that does not leave you more tired than the lifting does.',
+    start: 'Whatever you already do, plus 15 minutes.'
+  }]
+];
+
+export const whatIs = name => {
+  const n = name.toLowerCase();
+  const hit = WHAT.find(([k]) => n.includes(k));
+  return hit ? hit[1] : null;
+};
